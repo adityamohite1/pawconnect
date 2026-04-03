@@ -1,0 +1,657 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PawConnect — India's First Pet Ecosystem</title>
+
+<!-- SEO -->
+<meta name="description" content="PawConnect is India's first platform connecting pet adopters, shelters, fosters, volunteers, and vets in one place. Starting in Mumbai. Join the waitlist.">
+<meta name="keywords" content="pet adoption Mumbai, adopt dog Mumbai, cat adoption India, animal shelter Mumbai, foster pet, pet NGO Mumbai, PawConnect">
+<meta name="author" content="PawConnect">
+<meta name="robots" content="index, follow">
+
+<!-- Open Graph (WhatsApp, Facebook, LinkedIn previews) -->
+<meta property="og:type" content="website">
+<meta property="og:title" content="PawConnect — India's First Pet Ecosystem">
+<meta property="og:description" content="Adopt, foster, volunteer, donate — India's first platform connecting every person who cares about animals with every animal that needs them. Starting in Mumbai.">
+<meta property="og:image" content="https://og-image.vercel.app/PawConnect%20%F0%9F%90%BE.png?theme=light&md=1&fontSize=100px">
+<meta property="og:url" content="https://pawconnect.in">
+<meta property="og:site_name" content="PawConnect">
+
+<!-- Twitter card -->
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="PawConnect — India's First Pet Ecosystem">
+<meta name="twitter:description" content="Adopt, foster, volunteer, donate. India's first platform for everyone who cares about animals. Starting in Mumbai.">
+
+<!-- Favicon (emoji fallback — replace with real .ico when you have a logo) -->
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🐾</text></svg>">
+
+<!-- Canonical -->
+<link rel="canonical" href="https://pawconnect.in">
+
+<!-- Fonts -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,400;0,700;1,400;1,700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --cream: #FAF6EE;
+  --warm: #F3EAD8;
+  --orange: #E8651A;
+  --orange-light: #F5904A;
+  --green: #1E5C3A;
+  --green-mid: #2D7A52;
+  --green-light: #52B788;
+  --brown: #2E1F14;
+  --brown-mid: #6B4C38;
+  --muted: #8A7060;
+  --text: #1A0F07;
+  --border: rgba(61,43,31,0.1);
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+html { scroll-behavior: smooth; }
+body { font-family:'DM Sans',sans-serif; background:var(--cream); color:var(--text); overflow-x:hidden; }
+
+nav {
+  position:fixed; top:0; left:0; right:0; z-index:200;
+  display:flex; align-items:center; justify-content:space-between;
+  padding:16px 64px;
+  background:rgba(250,246,238,0.92);
+  backdrop-filter:blur(16px);
+  border-bottom:1px solid var(--border);
+}
+nav.scrolled { box-shadow:0 4px 30px rgba(30,15,7,0.08); }
+.nav-logo { font-family:'Fraunces',serif; font-size:22px; font-weight:700; color:var(--orange); display:flex; align-items:center; gap:8px; text-decoration:none; }
+.nav-links { display:flex; gap:4px; align-items:center; }
+.nav-links a { text-decoration:none; color:var(--brown-mid); font-size:14px; font-weight:400; padding:8px 14px; border-radius:100px; transition:background 0.2s,color 0.2s; }
+.nav-links a:hover, .nav-links a.active { background:rgba(232,101,26,0.1); color:var(--orange); }
+.nav-cta { background:var(--orange) !important; color:#fff !important; font-weight:500 !important; margin-left:8px; }
+.nav-cta:hover { background:var(--brown) !important; }
+
+#hero { min-height:100vh; display:flex; align-items:center; padding:130px 64px 80px; position:relative; overflow:hidden; }
+.hero-bg { position:absolute; inset:0; z-index:0; background: radial-gradient(ellipse 70% 70% at 75% 50%, rgba(242,214,180,0.6) 0%, transparent 65%), radial-gradient(ellipse 40% 50% at 15% 75%, rgba(82,183,136,0.15) 0%, transparent 60%); }
+.dots-bg { position:absolute; inset:0; z-index:0; background-image:radial-gradient(circle, rgba(61,43,31,0.05) 1px, transparent 1px); background-size:30px 30px; }
+.hero-content { position:relative; z-index:1; max-width:620px; }
+.badge { display:inline-flex; align-items:center; gap:6px; background:rgba(232,101,26,0.1); border:1px solid rgba(232,101,26,0.2); color:var(--orange); padding:6px 16px; border-radius:100px; font-size:12px; font-weight:500; letter-spacing:0.05em; text-transform:uppercase; margin-bottom:28px; animation:fadeUp 0.5s ease both; }
+.hero-content h1 { font-family:'Fraunces',serif; font-size:clamp(44px,5.5vw,72px); font-weight:700; line-height:1.07; letter-spacing:-0.025em; margin-bottom:22px; animation:fadeUp 0.5s 0.1s ease both; }
+.hero-content h1 em { font-style:italic; color:var(--orange); }
+.hero-sub { font-size:17px; color:var(--brown-mid); line-height:1.75; max-width:500px; margin-bottom:38px; animation:fadeUp 0.5s 0.2s ease both; }
+.hero-btns { display:flex; gap:14px; align-items:center; animation:fadeUp 0.5s 0.3s ease both; }
+.btn { display:inline-flex; align-items:center; gap:8px; text-decoration:none; cursor:pointer; border:none; font-family:'DM Sans',sans-serif; font-size:15px; font-weight:500; transition:transform 0.2s,box-shadow 0.2s,background 0.2s; border-radius:100px; }
+.btn-orange { background:var(--orange); color:#fff; padding:13px 28px; }
+.btn-orange:hover { background:#c8520f; transform:translateY(-2px); box-shadow:0 8px 24px rgba(232,101,26,0.35); }
+.btn-ghost { color:var(--brown-mid); padding:13px 4px; font-weight:400; background:none; }
+.btn-ghost:hover { color:var(--orange); }
+.hero-cards { position:absolute; right:64px; top:50%; transform:translateY(-50%); z-index:1; animation:fadeUp 0.7s 0.2s ease both; }
+.card-stack { position:relative; width:280px; height:380px; }
+.fcard { position:absolute; background:#fff; border-radius:20px; padding:18px; box-shadow:0 12px 48px rgba(30,15,7,0.14); width:240px; }
+.fcard:nth-child(1) { top:0; left:30px; transform:rotate(-5deg); }
+.fcard:nth-child(2) { top:55px; left:0; transform:rotate(2.5deg); z-index:2; }
+.fcard-img { width:100%; height:120px; border-radius:12px; display:flex; align-items:center; justify-content:center; font-size:54px; margin-bottom:10px; }
+.bg-dog { background:linear-gradient(135deg,#F7E8D0,#EBC98A); }
+.bg-cat { background:linear-gradient(135deg,#D4EAE0,#A2D5BA); }
+.fcard h4 { font-family:'Fraunces',serif; font-size:16px; margin-bottom:3px; }
+.fcard small { font-size:11px; color:var(--muted); }
+.ftag { display:inline-block; font-size:10px; font-weight:500; padding:3px 9px; border-radius:100px; margin-top:7px; }
+.ftag-g { background:rgba(82,183,136,0.15); color:var(--green-mid); }
+.ftag-o { background:rgba(232,101,26,0.12); color:var(--orange); }
+
+.section { padding:100px 64px; }
+.section-tag { display:inline-block; font-size:11px; font-weight:600; letter-spacing:0.1em; text-transform:uppercase; color:var(--orange); margin-bottom:14px; }
+.section-tag.white { color:rgba(255,255,255,0.6); }
+.section h2 { font-family:'Fraunces',serif; font-size:clamp(30px,3.5vw,46px); font-weight:700; line-height:1.12; letter-spacing:-0.02em; margin-bottom:16px; }
+.section .lead { font-size:16px; color:var(--muted); line-height:1.75; max-width:580px; margin-bottom:48px; }
+
+/* HOW IT WORKS */
+#how { background:var(--warm); }
+.tab-row { display:flex; gap:8px; margin-bottom:44px; flex-wrap:wrap; }
+.tab-btn { padding:10px 22px; border-radius:100px; border:none; background:rgba(61,43,31,0.08); color:var(--brown-mid); font-family:'DM Sans',sans-serif; font-size:14px; font-weight:500; cursor:pointer; transition:all 0.2s; }
+.tab-btn.active, .tab-btn:hover { background:var(--orange); color:#fff; }
+.tab-panel { display:none; }
+.tab-panel.active { display:grid; grid-template-columns:1fr 1fr; gap:64px; align-items:start; animation:fadeUp 0.3s ease both; }
+.steps { display:flex; flex-direction:column; }
+.step-item { display:flex; gap:20px; padding:22px 0; border-bottom:1px solid rgba(61,43,31,0.08); }
+.step-item:last-child { border-bottom:none; }
+.step-num { width:36px; height:36px; border-radius:50%; flex-shrink:0; background:var(--orange); color:#fff; display:flex; align-items:center; justify-content:center; font-size:13px; font-weight:600; }
+.step-item h4 { font-size:16px; font-weight:500; margin-bottom:6px; }
+.step-item p { font-size:13px; color:var(--muted); line-height:1.65; }
+.how-visual { background:#fff; border-radius:24px; overflow:hidden; box-shadow:0 16px 60px rgba(30,15,7,0.1); }
+.how-vis-head { padding:20px 24px; border-bottom:1px solid var(--border); }
+.how-vis-head h3 { font-family:'Fraunces',serif; font-size:18px; }
+.how-vis-head p { font-size:13px; color:var(--muted); margin-top:3px; }
+.how-vis-body { padding:16px 20px; }
+.vis-row { display:flex; gap:14px; align-items:center; padding:12px; border-radius:12px; margin-bottom:8px; background:var(--cream); transition:background 0.2s; }
+.vis-row:hover { background:var(--warm); }
+.vis-av { width:44px; height:44px; border-radius:10px; display:flex; align-items:center; justify-content:center; font-size:24px; flex-shrink:0; }
+.vis-info h5 { font-size:13px; font-weight:500; margin-bottom:2px; }
+.vis-info p { font-size:11px; color:var(--muted); }
+.vbadge { font-size:10px; font-weight:500; padding:2px 8px; border-radius:100px; margin-top:4px; display:inline-block; }
+.vb-g { background:rgba(82,183,136,0.15); color:var(--green-mid); }
+.vb-o { background:rgba(232,101,26,0.12); color:var(--orange); }
+.vb-b { background:rgba(29,92,198,0.12); color:#1D5CC6; }
+.vb-p { background:rgba(120,60,180,0.12); color:#783CB4; }
+
+/* FOR YOU */
+#for-you { background:var(--cream); }
+.persona-tabs { display:flex; gap:8px; margin-bottom:44px; flex-wrap:wrap; }
+.ptab { padding:10px 20px; border-radius:100px; border:1.5px solid var(--border); background:transparent; color:var(--muted); font-family:'DM Sans',sans-serif; font-size:14px; cursor:pointer; transition:all 0.2s; }
+.ptab:hover { border-color:var(--orange); color:var(--orange); }
+.ptab.active { background:var(--orange); color:#fff; border-color:var(--orange); }
+.ppanel { display:none; }
+.ppanel.active { display:grid; grid-template-columns:1fr 1fr; gap:64px; align-items:start; animation:fadeUp 0.3s ease both; }
+.pleft h3 { font-family:'Fraunces',serif; font-size:30px; font-weight:700; margin-bottom:12px; line-height:1.2; }
+.pleft .pdesc { font-size:16px; color:var(--muted); line-height:1.75; margin-bottom:28px; }
+.pfeats { list-style:none; display:flex; flex-direction:column; gap:12px; }
+.pfeats li { display:flex; gap:12px; align-items:flex-start; font-size:14px; line-height:1.6; color:var(--brown-mid); }
+.fcheck { width:22px; height:22px; border-radius:50%; background:rgba(232,101,26,0.1); color:var(--orange); display:flex; align-items:center; justify-content:center; font-size:11px; font-weight:700; flex-shrink:0; margin-top:1px; }
+.pright { display:flex; flex-direction:column; gap:16px; }
+.pcard { background:#fff; border-radius:16px; padding:24px; border:1px solid var(--border); box-shadow:0 4px 20px rgba(30,15,7,0.06); }
+.pcard-head { display:flex; gap:14px; align-items:center; margin-bottom:12px; }
+.pcard-head h4 { font-size:15px; font-weight:500; }
+.pcard-head p { font-size:12px; color:var(--muted); }
+.pcard > p { font-size:13px; color:var(--muted); line-height:1.65; }
+.stat-row { display:flex; gap:14px; margin-top:14px; }
+.stat-box { flex:1; background:var(--warm); border-radius:10px; padding:12px; text-align:center; }
+.snum { font-family:'Fraunces',serif; font-size:22px; font-weight:700; color:var(--orange); }
+.slabel { font-size:10px; color:var(--muted); margin-top:2px; }
+
+/* MISSION */
+#mission { background:var(--green); color:#fff; }
+#mission h2 { color:#fff; }
+#mission .lead { color:rgba(255,255,255,0.6); }
+.mission-grid { display:grid; grid-template-columns:1fr 1fr; gap:64px; align-items:start; }
+.mleft h3 { font-family:'Fraunces',serif; font-size:22px; margin-bottom:14px; }
+.mleft p { font-size:14px; color:rgba(255,255,255,0.65); line-height:1.75; margin-bottom:16px; }
+.impact-nums { display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-top:28px; }
+.ibox { background:rgba(255,255,255,0.07); border-radius:14px; padding:20px; border:1px solid rgba(255,255,255,0.1); }
+.inum { font-family:'Fraunces',serif; font-size:34px; font-weight:700; color:var(--green-light); }
+.ilabel { font-size:12px; color:rgba(255,255,255,0.5); margin-top:4px; }
+.sdg-cards { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+.sdg-c { background:rgba(255,255,255,0.07); border:1px solid rgba(255,255,255,0.1); border-radius:18px; padding:28px 24px; transition:background 0.2s; }
+.sdg-c:hover { background:rgba(255,255,255,0.12); }
+.sdg-n { font-family:'Fraunces',serif; font-size:38px; font-weight:700; line-height:1; margin-bottom:3px; }
+.sdg-s { font-size:10px; letter-spacing:0.08em; text-transform:uppercase; color:rgba(255,255,255,0.4); margin-bottom:12px; }
+.sdg-c h4 { font-size:16px; font-weight:500; margin-bottom:8px; }
+.sdg-c p { font-size:13px; color:rgba(255,255,255,0.65); line-height:1.7; }
+.pills { display:flex; gap:8px; margin-top:14px; flex-wrap:wrap; }
+.pill { font-size:11px; padding:4px 10px; border-radius:100px; background:rgba(255,255,255,0.1); color:rgba(255,255,255,0.8); border:1px solid rgba(255,255,255,0.15); }
+
+/* PRICING */
+#pricing { background:var(--cream); }
+.price-context { background:linear-gradient(135deg,rgba(232,101,26,0.08),rgba(232,101,26,0.03)); border:1px solid rgba(232,101,26,0.2); border-radius:16px; padding:24px 28px; margin-bottom:44px; display:flex; gap:20px; align-items:flex-start; }
+.price-context h4 { font-size:16px; font-weight:500; color:var(--orange); margin-bottom:6px; }
+.price-context p { font-size:13px; color:var(--brown-mid); line-height:1.65; }
+.pricing-cols { display:grid; grid-template-columns:repeat(3,1fr); gap:20px; margin-bottom:28px; }
+.pc { background:#fff; border-radius:22px; padding:32px 26px; border:1px solid var(--border); transition:transform 0.25s,box-shadow 0.25s; position:relative; overflow:hidden; }
+.pc:hover { transform:translateY(-5px); box-shadow:0 20px 60px rgba(30,15,7,0.1); }
+.pc.feat { background:var(--brown); color:#fff; border-color:transparent; box-shadow:0 12px 48px rgba(30,15,7,0.25); }
+.ribbon { position:absolute; top:20px; right:-28px; background:var(--orange); color:#fff; font-size:10px; font-weight:600; padding:5px 36px; transform:rotate(45deg); letter-spacing:0.06em; text-transform:uppercase; }
+.pc-icon { font-size:30px; margin-bottom:14px; }
+.pc-who { font-size:11px; font-weight:600; letter-spacing:0.08em; text-transform:uppercase; opacity:0.4; margin-bottom:6px; }
+.pc h3 { font-family:'Fraunces',serif; font-size:22px; margin-bottom:12px; }
+.pc .amt { font-family:'Fraunces',serif; font-size:42px; font-weight:700; line-height:1; }
+.pc .per { font-size:13px; opacity:0.4; margin-bottom:20px; }
+.pc ul { list-style:none; }
+.pc ul li { font-size:13px; padding:7px 0; border-bottom:1px solid rgba(61,43,31,0.07); display:flex; align-items:flex-start; gap:8px; line-height:1.5; }
+.feat ul li { border-color:rgba(255,255,255,0.1); }
+.pc ul li::before { content:"✓"; color:var(--green-light); font-weight:700; font-size:11px; flex-shrink:0; margin-top:2px; }
+.feat ul li::before { color:var(--orange-light); }
+.pc-btn { display:block; text-align:center; margin-top:22px; padding:11px 0; border-radius:100px; font-size:14px; font-weight:500; text-decoration:none; transition:all 0.2s; cursor:pointer; border:none; font-family:'DM Sans',sans-serif; width:100%; }
+.pc:not(.feat) .pc-btn { background:var(--warm); color:var(--brown-mid); }
+.pc:not(.feat) .pc-btn:hover { background:var(--orange); color:#fff; }
+.pc.feat .pc-btn { background:var(--orange); color:#fff; }
+.pc.feat .pc-btn:hover { background:var(--orange-light); }
+
+.rev-box { background:var(--brown); color:#fff; border-radius:22px; padding:44px; }
+.rev-box h3 { font-family:'Fraunces',serif; font-size:26px; margin-bottom:6px; }
+.rev-box > p { font-size:14px; color:rgba(255,255,255,0.5); margin-bottom:36px; }
+.phases { display:grid; grid-template-columns:repeat(3,1fr); gap:16px; margin-bottom:36px; }
+.phase { background:rgba(255,255,255,0.05); border:1px solid rgba(255,255,255,0.1); border-radius:14px; padding:20px; }
+.phase-wk { font-size:10px; font-weight:600; text-transform:uppercase; letter-spacing:0.08em; color:var(--orange-light); margin-bottom:6px; }
+.phase h4 { font-size:14px; font-weight:500; margin-bottom:6px; }
+.phase p { font-size:12px; color:rgba(255,255,255,0.5); line-height:1.6; }
+.rev-tbl { width:100%; border-collapse:collapse; }
+.rev-tbl th { font-size:11px; font-weight:600; letter-spacing:0.08em; text-transform:uppercase; color:rgba(255,255,255,0.4); padding:0 0 14px; text-align:left; border-bottom:1px solid rgba(255,255,255,0.1); }
+.rev-tbl th:last-child { text-align:right; }
+.rev-tbl td { padding:14px 0; font-size:14px; border-bottom:1px solid rgba(255,255,255,0.06); vertical-align:top; }
+.rev-tbl td:first-child { color:rgba(255,255,255,0.9); }
+.rev-tbl td:nth-child(2) { color:rgba(255,255,255,0.45); font-size:12px; padding-right:20px; line-height:1.6; }
+.rev-tbl td:last-child { text-align:right; font-family:'Fraunces',serif; font-size:16px; color:var(--green-light); white-space:nowrap; }
+.tot td { border-bottom:none !important; border-top:2px solid rgba(255,255,255,0.2) !important; padding-top:20px !important; }
+.tot td:first-child { font-weight:600; font-size:16px; }
+.tot td:last-child { font-size:26px !important; color:var(--orange-light) !important; }
+.rev-note { font-size:12px; color:rgba(255,255,255,0.4); margin-top:20px; line-height:1.7; }
+
+#cta { background:var(--orange); color:#fff; text-align:center; padding:100px 64px; }
+#cta h2 { font-family:'Fraunces',serif; font-size:clamp(34px,4.5vw,58px); font-weight:700; line-height:1.1; margin-bottom:16px; }
+#cta p { font-size:17px; opacity:0.85; margin-bottom:40px; max-width:500px; margin-left:auto; margin-right:auto; }
+.wl-form { display:flex; gap:12px; justify-content:center; flex-wrap:wrap; }
+.wl-form input { padding:14px 22px; border-radius:100px; border:none; font-size:15px; font-family:'DM Sans',sans-serif; outline:none; width:300px; }
+.btn-wh { background:#fff; color:var(--orange); padding:14px 30px; border-radius:100px; font-size:15px; font-weight:600; text-decoration:none; border:none; cursor:pointer; font-family:'DM Sans',sans-serif; transition:all 0.2s; }
+.btn-wh:hover { transform:translateY(-2px); box-shadow:0 10px 28px rgba(0,0,0,0.15); }
+
+footer { background:var(--brown); color:rgba(255,255,255,0.4); padding:26px 64px; display:flex; justify-content:space-between; align-items:center; font-size:13px; }
+footer strong { color:rgba(255,255,255,0.7); }
+
+@keyframes fadeUp { from{opacity:0;transform:translateY(16px)} to{opacity:1;transform:translateY(0)} }
+
+@media(max-width:900px){
+  nav{padding:14px 20px;}
+  .nav-links a:not(.nav-cta){display:none;}
+  #hero,.section{padding:100px 20px 60px;}
+  .hero-cards{display:none;}
+  .tab-panel.active,.ppanel.active,.mission-grid,.pricing-cols,.phases,.sdg-cards,.impact-nums{grid-template-columns:1fr;}
+}
+</style>
+</head>
+<body>
+
+<nav id="navbar">
+  <a href="#hero" class="nav-logo">🐾 PawConnect</a>
+  <div class="nav-links">
+    <a href="#how">How it works</a>
+    <a href="#for-you">For you</a>
+    <a href="#mission">Our mission</a>
+    <a href="#pricing">Pricing</a>
+    <a href="app.html" class="nav-cta">Join waitlist</a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="hero-bg"></div><div class="dots-bg"></div>
+  <div class="hero-content">
+    <div class="badge">🇮🇳 Made for India &nbsp;·&nbsp; Starting in Mumbai</div>
+    <h1>India's first home<br>for <em>every</em> pet.</h1>
+    <p class="hero-sub">Adopting a pet in India means Telegram groups, dead ends, and unanswered DMs. PawConnect changes that — one verified listing, one real connection at a time.</p>
+    <div class="hero-btns">
+      <a href="app.html" class="btn btn-orange">Browse Pets →</a>
+      <a href="#how" class="btn btn-ghost">How it works ↓</a>
+    </div>
+  </div>
+  <div class="hero-cards">
+    <div class="card-stack">
+      <div class="fcard"><div class="fcard-img bg-dog">🐕</div><h4>Bruno</h4><small>2 yr · Indie · Dadar, Mumbai</small><div><span class="ftag ftag-g">Ready to adopt</span></div></div>
+      <div class="fcard"><div class="fcard-img bg-cat">🐈</div><h4>Mochi</h4><small>8 mo · Tabby · Bandra, Mumbai</small><div><span class="ftag ftag-o">Needs foster home</span></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section class="section" id="how">
+  <div class="section-tag">How it works</div>
+  <h2>Built for the way<br>people actually behave.</h2>
+  <p class="lead">PawConnect removes every friction point between a person who wants to help and an animal that needs them. Pick your path below.</p>
+  <div class="tab-row">
+    <button class="tab-btn active" onclick="showTab('how','adopt',this)">🏠 Adopting a pet</button>
+    <button class="tab-btn" onclick="showTab('how','foster',this)">⏱️ Fostering</button>
+    <button class="tab-btn" onclick="showTab('how','volunteer',this)">🌿 Volunteering</button>
+    <button class="tab-btn" onclick="showTab('how','shelter',this)">🏥 Shelters & NGOs</button>
+  </div>
+
+  <div class="tab-panel active" id="how-adopt">
+    <div class="steps">
+      <div class="step-item"><div class="step-num">1</div><div><h4>Browse verified listings</h4><p>Every pet profile is uploaded by a verified shelter. Photos, health records, and temperament — all in one place. No more scrolling 12 Telegram groups.</p></div></div>
+      <div class="step-item"><div class="step-num">2</div><div><h4>Filter by your life</h4><p>Species, size, age, energy level, and your Mumbai neighbourhood. PawConnect matches animals to your actual living situation — studio flat or a 3BHK.</p></div></div>
+      <div class="step-item"><div class="step-num">3</div><div><h4>Connect with the shelter</h4><p>Chat directly with the NGO. See their rating, past adoptions, and response time before you commit to visiting.</p></div></div>
+      <div class="step-item"><div class="step-num">4</div><div><h4>Apply, meet, and go home together</h4><p>Submit an in-app application. The shelter schedules a meet-and-greet. Once approved, we connect you with local vets and a post-adoption support community.</p></div></div>
+    </div>
+    <div class="how-visual">
+      <div class="how-vis-head"><h3>Near you · Bandra</h3><p>12 pets available for adoption</p></div>
+      <div class="how-vis-body">
+        <div class="vis-row"><div class="vis-av bg-dog">🐕</div><div class="vis-info"><h5>Bruno · 2 yrs · Male</h5><p>Indian Pariah · Dadar · WSD Shelter</p><span class="vbadge vb-g">Vaccinated ✓</span></div></div>
+        <div class="vis-row"><div class="vis-av bg-cat">🐈</div><div class="vis-info"><h5>Mochi · 8 months · Female</h5><p>Tabby · Bandra · YODA Rescue</p><span class="vbadge vb-o">Needs foster first</span></div></div>
+        <div class="vis-row"><div class="vis-av" style="background:#EDE0F5">🐇</div><div class="vis-info"><h5>Toffee · 1 yr · Male</h5><p>Rabbit · Andheri · Independent</p><span class="vbadge vb-b">Meet available</span></div></div>
+        <div class="vis-row"><div class="vis-av" style="background:#FEF3CD">🐦</div><div class="vis-info"><h5>Kiwi · 2 yrs</h5><p>Budgerigar · Juhu · Pet Rehome</p><span class="vbadge vb-p">Rehoming</span></div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="tab-panel" id="how-foster">
+    <div class="steps">
+      <div class="step-item"><div class="step-num">1</div><div><h4>Set your availability</h4><p>Tell PawConnect how long you can foster (1 week to 3 months), what kind of animal suits your space, and your neighbourhood. Students, working professionals, and families all welcome.</p></div></div>
+      <div class="step-item"><div class="step-num">2</div><div><h4>Get matched automatically</h4><p>PawConnect surfaces animals from nearby shelters that need exactly your kind of temporary home — based on duration, pet type, and your experience level.</p></div></div>
+      <div class="step-item"><div class="step-num">3</div><div><h4>Shelter handles all medical costs</h4><p>Vet costs, vaccinations, and food subsidies are covered by the shelter. You provide the home and the love. Zero financial pressure on you.</p></div></div>
+      <div class="step-item"><div class="step-num">4</div><div><h4>Your home = their best chance</h4><p>Fostered animals are 3× more likely to find a permanent home. Your 2-week commitment could change a life. And if you fall in love — you can adopt too.</p></div></div>
+    </div>
+    <div class="how-visual">
+      <div class="how-vis-head"><h3>Foster matches for you</h3><p>Based on Bandra · 4 weeks available</p></div>
+      <div class="how-vis-body">
+        <div class="vis-row"><div class="vis-av bg-cat">🐈</div><div class="vis-info"><h5>Luna · 3 months old</h5><p>Needs 2–3 weeks · Kitten socialisation</p><span class="vbadge vb-g">Perfect for first-timers</span></div></div>
+        <div class="vis-row"><div class="vis-av bg-dog">🐕</div><div class="vis-info"><h5>Rocky · 1 yr · recovering</h5><p>Needs quiet space · 3 weeks post-surgery</p><span class="vbadge vb-o">Medical foster</span></div></div>
+        <div class="vis-row"><div class="vis-av" style="background:#EDE0F5">🐇</div><div class="vis-info"><h5>Duo (bonded pair) · 6 months</h5><p>4 week placement · Low maintenance</p><span class="vbadge vb-b">Ideal for flats</span></div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="tab-panel" id="how-volunteer">
+    <div class="steps">
+      <div class="step-item"><div class="step-num">1</div><div><h4>Pick your type of help</h4><p>Dog walker, feeding volunteer, adoption event helper, social media support, or transport volunteer. Every skill has a place — no expertise needed.</p></div></div>
+      <div class="step-item"><div class="step-num">2</div><div><h4>Browse local shelter slots</h4><p>Shelters post available slots like calendar events. Pick a Saturday morning walk at WSD in Mahalaxmi, or help YODA Rescue at their Bandra adoption drive. One tap to book.</p></div></div>
+      <div class="step-item"><div class="step-num">3</div><div><h4>Show up, make a difference</h4><p>The app gives you directions, shelter contact, and what to expect. Your hours are logged — build your volunteer profile over time.</p></div></div>
+      <div class="step-item"><div class="step-num">4</div><div><h4>Or donate instead</h4><p>Fund a specific animal's vaccine (₹150), sponsor medical treatment, or set a recurring contribution. You see exactly where every rupee goes — with photos and updates.</p></div></div>
+    </div>
+    <div class="how-visual">
+      <div class="how-vis-head"><h3>This weekend near you</h3><p>4 volunteer opportunities open</p></div>
+      <div class="how-vis-body">
+        <div class="vis-row"><div class="vis-av" style="background:#D4EAE0">🚶</div><div class="vis-info"><h5>Dog walk · WSD Mahalaxmi</h5><p>Sat 8am · 2 hrs · 3 spots left</p><span class="vbadge vb-g">Book slot</span></div></div>
+        <div class="vis-row"><div class="vis-av" style="background:#FEE8D4">📸</div><div class="vis-info"><h5>Photo shoot · YODA Bandra</h5><p>Sun 10am · Adoption profile photos</p><span class="vbadge vb-o">1 spot left</span></div></div>
+        <div class="vis-row"><div class="vis-av" style="background:#EDE0F5">💊</div><div class="vis-info"><h5>Sponsor Bruno's vaccine</h5><p>₹90 of ₹150 raised · 1 donor needed</p><span class="vbadge vb-p">Donate ₹60</span></div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="tab-panel" id="how-shelter">
+    <div class="steps">
+      <div class="step-item"><div class="step-num">1</div><div><h4>Create your verified profile</h4><p>Upload your NGO registration, location, and story. PawConnect verifies all shelters — which builds the trust that gets you more adopters than any Instagram post.</p></div></div>
+      <div class="step-item"><div class="step-num">2</div><div><h4>List animals in minutes</h4><p>Add photos, health history, temperament, and adoption requirements from your phone. Manage all listings from a simple dashboard. Update status in one tap.</p></div></div>
+      <div class="step-item"><div class="step-num">3</div><div><h4>Receive applications and donations</h4><p>Review adoption applications, chat with potential adopters, and track incoming micro-donations — all in one place. No third-party payment links needed.</p></div></div>
+      <div class="step-item"><div class="step-num">4</div><div><h4>Coordinate volunteers</h4><p>Post volunteer slots, manage your roster, and generate monthly impact reports to share with donors or government bodies — automatically.</p></div></div>
+    </div>
+    <div class="how-visual">
+      <div class="how-vis-head"><h3>Shelter dashboard</h3><p>WSD Mumbai · This month</p></div>
+      <div class="how-vis-body">
+        <div class="vis-row"><div class="vis-av" style="background:#D4EAE0">✅</div><div class="vis-info"><h5>8 adoptions completed</h5><p>↑ 3 more than last month</p><span class="vbadge vb-g">+60% growth</span></div></div>
+        <div class="vis-row"><div class="vis-av" style="background:#FEE8D4">💰</div><div class="vis-info"><h5>₹14,200 in donations</h5><p>From 38 individual contributors</p><span class="vbadge vb-o">Withdraw anytime</span></div></div>
+        <div class="vis-row"><div class="vis-av" style="background:#EDE0F5">👥</div><div class="vis-info"><h5>12 volunteers this weekend</h5><p>4 dog walks · 2 events · 6 pending</p><span class="vbadge vb-p">Manage roster</span></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOR YOU -->
+<section class="section" id="for-you">
+  <div class="section-tag">For you</div>
+  <h2>You belong here,<br>whatever your situation.</h2>
+  <p class="lead">Most people won't adopt a pet. But almost everyone in Mumbai either has one, loves one, or knows a shelter that needs help. PawConnect is built for all of them.</p>
+  <div class="persona-tabs">
+    <button class="ptab active" onclick="showTab('p','adopter',this)">🏠 Want to adopt</button>
+    <button class="ptab" onclick="showTab('p','foster',this)">⏱️ Want to foster</button>
+    <button class="ptab" onclick="showTab('p','lover',this)">🌿 Animal lover</button>
+    <button class="ptab" onclick="showTab('p','owner',this)">🐾 Already have a pet</button>
+    <button class="ptab" onclick="showTab('p','vet',this)">🏥 Vet / groomer</button>
+  </div>
+
+  <div class="ppanel active" id="p-adopter">
+    <div class="pleft">
+      <h3>You want to adopt.<br>We make it real.</h3>
+      <p class="pdesc">You've wanted a pet for years. The problem was never motivation — it was knowing where to start, who to trust, and whether the animal was actually still available.</p>
+      <ul class="pfeats">
+        <li><div class="fcheck">✓</div>Browse every verified shelter in Mumbai — no Telegram hunting</li>
+        <li><div class="fcheck">✓</div>See each animal's health records, vaccines, and temperament notes</li>
+        <li><div class="fcheck">✓</div>Chat directly with the NGO before you make any visit</li>
+        <li><div class="fcheck">✓</div>Apply in-app, track your application status in real time</li>
+        <li><div class="fcheck">✓</div>Post-adoption: vet finder, trainer network, and community support</li>
+      </ul>
+    </div>
+    <div class="pright">
+      <div class="pcard"><div class="pcard-head"><div style="font-size:26px">💬</div><div><h4>The problem today</h4><p>Real adopter experience, Mumbai</p></div></div><p>"I spent 3 weeks in different WhatsApp groups. Half the animals were already adopted and nobody updated the posts. I visited one shelter that didn't have what they listed online."</p></div>
+      <div class="pcard"><div class="pcard-head"><div style="font-size:26px">🐕</div><div><h4>With PawConnect</h4><p>What changes</p></div></div><p>Live, verified listings. Real-time availability. Direct chat with the shelter. All from your phone — the same way you book everything else in your life.</p><div class="stat-row"><div class="stat-box"><div class="snum">~3 days</div><div class="slabel">Avg. to first response</div></div><div class="stat-box"><div class="snum">100%</div><div class="slabel">Verified listings only</div></div></div></div>
+    </div>
+  </div>
+
+  <div class="ppanel" id="p-foster">
+    <div class="pleft">
+      <h3>Not forever.<br>Just for now.</h3>
+      <p class="pdesc">You love animals but your life — rented PG, frequent travel, joint family — makes permanent adoption hard. Fostering gives you the full experience without a lifetime commitment.</p>
+      <ul class="pfeats">
+        <li><div class="fcheck">✓</div>Choose your duration: 1 week to 3 months, your terms</li>
+        <li><div class="fcheck">✓</div>Shelter covers all vet costs and provides food support</li>
+        <li><div class="fcheck">✓</div>Matched to animals that suit your space and schedule</li>
+        <li><div class="fcheck">✓</div>Full guidance and support from the shelter throughout</li>
+        <li><div class="fcheck">✓</div>Option to adopt permanently if you fall in love — many do</li>
+      </ul>
+    </div>
+    <div class="pright">
+      <div class="pcard"><div class="pcard-head"><div style="font-size:26px">🏠</div><div><h4>Who can foster?</h4></div></div><p>Students in PGs (small cats or rabbits), working professionals (calm adult dogs), families testing if a pet fits — if you have a space and some time, PawConnect has a match for you.</p></div>
+      <div class="pcard"><div class="pcard-head"><div style="font-size:26px">📊</div><div><h4>Why fostering matters</h4></div></div><p>Animals fostered in real homes are far more likely to be adopted than those who stay in shelters. Your temporary home is the bridge between a cage and a forever family.</p><div class="stat-row"><div class="stat-box"><div class="snum">3×</div><div class="slabel">Higher adoption rate for fostered pets</div></div><div class="stat-box"><div class="snum">₹0</div><div class="slabel">Cost to the foster parent</div></div></div></div>
+    </div>
+  </div>
+
+  <div class="ppanel" id="p-lover">
+    <div class="pleft">
+      <h3>You care deeply.<br>We give you an outlet.</h3>
+      <p class="pdesc">You follow every animal rescue account on Instagram. You stop for strays on the street. But you have no structured way to actually help. PawConnect turns passion into trackable impact.</p>
+      <ul class="pfeats">
+        <li><div class="fcheck">✓</div>Volunteer at nearby shelters with one-tap slot booking</li>
+        <li><div class="fcheck">✓</div>Micro-donate to a specific animal — see exactly what your money does</li>
+        <li><div class="fcheck">✓</div>Report injured or lost strays with location tagging</li>
+        <li><div class="fcheck">✓</div>Follow animals you've sponsored — get photos and real updates</li>
+        <li><div class="fcheck">✓</div>Be part of a community of people who actually show up</li>
+      </ul>
+    </div>
+    <div class="pright">
+      <div class="pcard"><div class="pcard-head"><div style="font-size:26px">💛</div><div><h4>Micro-donations that mean something</h4></div></div><p>Instead of a vague donate button, PawConnect shows: "₹90 of Bruno's ₹150 rabies vaccine has been raised. 2 people contributed." A named animal. A progress bar. A photo when it's done. You come back because it's real.</p></div>
+      <div class="pcard"><div class="pcard-head"><div style="font-size:26px">🗺️</div><div><h4>Stray reporting that builds city data</h4></div></div><p>Every report you make adds to a live map. Over time this becomes actionable data for Mumbai's BMC and NGOs — showing where strays cluster and where help is needed most.</p><div class="stat-row"><div class="stat-box"><div class="snum">₹150</div><div class="slabel">Cost of one animal's vaccine</div></div><div class="stat-box"><div class="snum">0</div><div class="slabel">Platforms for this today in India</div></div></div></div>
+    </div>
+  </div>
+
+  <div class="ppanel" id="p-owner">
+    <div class="pleft">
+      <h3>You already have a pet.<br>We make life easier.</h3>
+      <p class="pdesc">Finding a good vet or groomer means asking in 4 Facebook groups and hoping someone responds. PawConnect is your local pet services directory — trusted, verified, and actually useful.</p>
+      <ul class="pfeats">
+        <li><div class="fcheck">✓</div>Find verified vets and groomers near you with real reviews</li>
+        <li><div class="fcheck">✓</div>Lost pet alerts — post and notify your entire neighbourhood instantly</li>
+        <li><div class="fcheck">✓</div>Shop for food and accessories with delivery to your door</li>
+        <li><div class="fcheck">✓</div>Digital health card — vaccine records, vet history, reminders</li>
+        <li><div class="fcheck">✓</div>Connect with other pet owners in your society or area</li>
+      </ul>
+    </div>
+    <div class="pright">
+      <div class="pcard"><div class="pcard-head"><div style="font-size:26px">🚨</div><div><h4>Lost & found — the most-used feature</h4></div></div><p>Every pet owner in Mumbai becomes a potential daily user the moment their dog goes missing. Post a lost pet and the app alerts everyone within 2 km. Found a stray? Report it and the system matches nearby lost posts automatically.</p></div>
+      <div class="pcard"><div class="pcard-head"><div style="font-size:26px">📋</div><div><h4>Your pet's digital health card</h4></div></div><p>Store vaccine records, vet history, and medical notes in one place. Share instantly with any vet. Never lose a health document again.</p><div class="stat-row"><div class="stat-box"><div class="snum">~10M</div><div class="slabel">Pet owners in urban India</div></div><div class="stat-box"><div class="snum">0</div><div class="slabel">Dedicated platforms serving them</div></div></div></div>
+    </div>
+  </div>
+
+  <div class="ppanel" id="p-vet">
+    <div class="pleft">
+      <h3>You serve pets.<br>We bring you clients.</h3>
+      <p class="pdesc">Discovery is your biggest challenge. Most new clients find you by walking past your clinic or through a Facebook group post. PawConnect puts you in front of every active pet owner in your area.</p>
+      <ul class="pfeats">
+        <li><div class="fcheck">✓</div>Verified badge builds instant trust with first-time clients</li>
+        <li><div class="fcheck">✓</div>Top placement in location-based search for your neighbourhood</li>
+        <li><div class="fcheck">✓</div>Direct appointment booking from the app — no phone tag</li>
+        <li><div class="fcheck">✓</div>Reviews from real, verified pet owners only</li>
+        <li><div class="fcheck">✓</div>Monthly analytics: how many people viewed your profile</li>
+      </ul>
+    </div>
+    <div class="pright">
+      <div class="pcard"><div class="pcard-head"><div style="font-size:26px">📈</div><div><h4>The ROI is very simple</h4></div></div><p>You pay ₹499/month. One new client who visits twice covers your listing cost. Every client after that is pure upside. PawConnect users are engaged, responsible pet owners — exactly the kind who become loyal long-term clients.</p></div>
+      <div class="pcard"><div class="pcard-head"><div style="font-size:26px">🏥</div><div><h4>Who can list?</h4></div></div><p>Veterinary clinics, groomers, trainers, pet boarding, pet taxi providers, and pet photographers. If you serve pet owners in Mumbai, you belong on PawConnect.</p><div class="stat-row"><div class="stat-box"><div class="snum">₹499</div><div class="slabel">Monthly listing fee</div></div><div class="stat-box"><div class="snum">1 client</div><div class="slabel">Covers your monthly cost</div></div></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- MISSION -->
+<section class="section" id="mission">
+  <div class="section-tag white">Our mission</div>
+  <h2>Building a more humane Mumbai.</h2>
+  <p class="lead">PawConnect isn't just a product. It's infrastructure for a city that takes animal welfare seriously — connecting the dots between shelters, citizens, vets, and animals that deserve better.</p>
+  <div class="mission-grid">
+    <div class="mleft">
+      <h3>The problem is bigger<br>than it looks.</h3>
+      <p>India has one of the world's largest stray animal populations and no digital infrastructure to address it. People want to help — they just have no organised way to do so.</p>
+      <p>PawConnect creates the connective layer: shelters find adopters, volunteers find shelters, donors find specific animals, and vets find clients. That's not a feature. That's a mission.</p>
+      <div class="impact-nums">
+        <div class="ibox"><div class="inum">30M+</div><div class="ilabel">Stray dogs estimated across India</div></div>
+        <div class="ibox"><div class="inum">0</div><div class="ilabel">Structured adoption apps in India today</div></div>
+        <div class="ibox"><div class="inum">~85%</div><div class="ilabel">Mumbai shelter capacity exceeded</div></div>
+        <div class="ibox"><div class="inum">10M+</div><div class="ilabel">Urban pet owners with no support platform</div></div>
+      </div>
+    </div>
+    <div class="sdg-cards">
+      <div class="sdg-c"><div class="sdg-n">SDG 3</div><div class="sdg-s">Good health & wellbeing</div><h4>Pets improve mental health</h4><p>Research consistently shows pet ownership reduces anxiety and loneliness. PawConnect makes adoption accessible, expanding this benefit to more people.</p><div class="pills"><span class="pill">Mental wellbeing</span><span class="pill">Therapy animals</span></div></div>
+      <div class="sdg-c"><div class="sdg-n">SDG 11</div><div class="sdg-s">Sustainable cities</div><h4>Humane cities need data</h4><p>Our stray reporting map creates real density data for Mumbai's BMC and NGOs — showing where intervention is needed most.</p><div class="pills"><span class="pill">City data</span><span class="pill">BMC partnership</span></div></div>
+      <div class="sdg-c"><div class="sdg-n">SDG 15</div><div class="sdg-s">Life on land</div><h4>Adoption over breeding</h4><p>Every adoption through PawConnect is one fewer animal bought from a commercial breeder. We actively promote adoption-first culture.</p><div class="pills"><span class="pill">Anti-abandonment</span><span class="pill">Ethical ownership</span></div></div>
+      <div class="sdg-c"><div class="sdg-n">SDG 17</div><div class="sdg-s">Partnerships for the goals</div><h4>The connective layer</h4><p>Shelters ↔ adopters. Vets ↔ owners. Volunteers ↔ NGOs. Donors ↔ specific animals. Partnerships aren't a feature here — they are the product.</p><div class="pills"><span class="pill">NGO network</span><span class="pill">Govt. alignment</span></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- PRICING -->
+<section class="section" id="pricing">
+  <div class="section-tag">Pricing & revenue model</div>
+  <h2>Free for users.<br>Paid by those who benefit most.</h2>
+  <p class="lead">The platform is always free for adopters, fosters, volunteers, and animal lovers. Revenue comes from businesses and organisations who gain real, measurable commercial value from our audience.</p>
+
+  <div class="price-context">
+    <div style="font-size:26px;flex-shrink:0">⚡</div>
+    <div><h4>Built for early revenue — not just long-term scale</h4><p>Most platforms burn cash for years before earning. PawConnect's model is designed to generate revenue in Month 1 through founding partner fees, a brand activation, and an adoption event — all realistic, all in our direct control. See the full breakdown below the plans.</p></div>
+  </div>
+
+  <div class="pricing-cols">
+    <div class="pc">
+      <div class="pc-icon">🐾</div>
+      <div class="pc-who">For individuals</div>
+      <h3>Always Free</h3>
+      <div class="amt">₹0</div>
+      <div class="per">forever · no exceptions</div>
+      <ul>
+        <li>Browse all pet listings</li>
+        <li>Apply to adopt or foster</li>
+        <li>Volunteer slot booking</li>
+        <li>Lost & found reporting</li>
+        <li>Micro-donations to shelters</li>
+        <li>Stray reporting map</li>
+        <li>Pet health log & reminders</li>
+      </ul>
+      <a href="app.html" class="pc-btn">Get started</a>
+    </div>
+    <div class="pc feat">
+      <div class="ribbon">Best ROI</div>
+      <div class="pc-icon">🏥</div>
+      <div class="pc-who">Vets, groomers & services</div>
+      <h3>Service Pro</h3>
+      <div class="amt">₹499</div>
+      <div class="per">per month · cancel anytime</div>
+      <ul>
+        <li>Verified badge — instant trust signal</li>
+        <li>Top placement in location search</li>
+        <li>Direct booking from the app</li>
+        <li>Verified client reviews</li>
+        <li>Monthly analytics dashboard</li>
+        <li>Featured in "Near you" section</li>
+        <li>One new client = cost covered</li>
+      </ul>
+      <a href="app.html" class="pc-btn">Get early access</a>
+    </div>
+    <div class="pc">
+      <div class="pc-icon">🏠</div>
+      <div class="pc-who">Shelters & NGOs</div>
+      <h3>Shelter Partner</h3>
+      <div class="amt">₹799</div>
+      <div class="per">per month · NGO discounts available</div>
+      <ul>
+        <li>Unlimited verified pet listings</li>
+        <li>Built-in donation collection</li>
+        <li>Volunteer coordination tools</li>
+        <li>Adoption tracking & pipeline</li>
+        <li>Monthly impact report PDF</li>
+        <li>Priority onboarding support</li>
+        <li>Quarterly featured shelter spotlight</li>
+      </ul>
+      <a href="app.html" class="pc-btn">Partner with us</a>
+    </div>
+  </div>
+
+  <div class="rev-box">
+    <h3>Month 1 Revenue Plan — How we make money fast</h3>
+    <p>Subscriptions take time to scale. Our Month 1 strategy uses founding fees, one brand deal, and a live event — all executable in 30 days without a single app store listing.</p>
+    <div class="phases">
+      <div class="phase"><div class="phase-wk">Week 1–2</div><h4>Founding Partners</h4><p>Approach 25 vets and 8 shelters in Mumbai. Offer a discounted one-time "Founding Partner" fee in exchange for being first on the platform with a permanent verified badge. No monthly commitment required to sign up early.</p></div>
+      <div class="phase"><div class="phase-wk">Week 2–3</div><h4>Brand Activation</h4><p>One sponsorship deal with a pet food brand — Drools, Royal Canin, or Himalaya Pet. They sponsor the launch event and get featured in every adoption kit distributed. Realistic ask: ₹25,000–50,000 for a local activation.</p></div>
+      <div class="phase"><div class="phase-wk">Week 3–4</div><h4>PawConnect Adoption Mela</h4><p>Host a paid adoption event in a Mumbai park or co-working space. Shelters pay a stall fee (₹1,500–2,000) to exhibit. Visitors pay a small entry ticket (₹50–100). Generates income and user acquisition simultaneously.</p></div>
+    </div>
+    <table class="rev-tbl">
+      <thead><tr><th>Revenue source</th><th>Assumptions &amp; logic</th><th>Month 1 estimate</th></tr></thead>
+      <tbody>
+        <tr><td>Vet &amp; groomer founding fee<br><small style="color:rgba(255,255,255,0.35)">One-time, not monthly subscription</small></td><td>20 vets × ₹2,000 discounted founding fee<br>Converts to ₹499/mo subscription from Month 2</td><td>₹40,000</td></tr>
+        <tr><td>Shelter partner founding fee<br><small style="color:rgba(255,255,255,0.35)">Includes 3 months free onboarding</small></td><td>6 shelters × ₹1,500 one-time fee<br>Builds supply side before user acquisition</td><td>₹9,000</td></tr>
+        <tr><td>Brand sponsorship<br><small style="color:rgba(255,255,255,0.35)">Launch event + in-app visibility</small></td><td>1 pet food brand · conservative estimate<br>Logo on event, featured listing, social post package</td><td>₹25,000</td></tr>
+        <tr><td>Adoption Mela event<br><small style="color:rgba(255,255,255,0.35)">Stall fees + entry tickets</small></td><td>8 shelter stalls × ₹1,500 + 200 visitors × ₹75<br>Event doubles as PawConnect's first user acquisition campaign</td><td>₹27,000</td></tr>
+        <tr><td>Marketplace commission<br><small style="color:rgba(255,255,255,0.35)">Soft launch, early orders only</small></td><td>Pet food &amp; accessories · 6% commission<br>Conservative — marketplace not at full scale yet</td><td>₹4,000</td></tr>
+        <tr class="tot"><td><strong>Total Month 1 Revenue</strong></td><td><strong>Conservative · executable · no app store required</strong></td><td><strong>₹1,05,000</strong></td></tr>
+      </tbody>
+    </table>
+    <p class="rev-note">
+      These are conservative numbers. The founding fee model carries zero subscription churn risk — it's a single upfront payment. The brand sponsorship can be negotiated significantly higher with a proper pitch deck and a Mumbai pet brand.<br><br>
+      From Month 2 onwards, subscriptions begin converting: ₹499 × 20 vets = ₹9,980/month recurring, growing as more vets onboard. By Month 6, a marketplace doing 500 orders/month at ₹600 average and 6% commission = ₹18,000/month from that channel alone. The business compounds — Month 1 is just the starting point.
+    </p>
+  </div>
+</section>
+
+<!-- CTA -->
+<section id="cta">
+  <h2>Mumbai's pets are<br>waiting for you.</h2>
+  <p>Join the waitlist and be the first to know when PawConnect launches.</p>
+  <div class="wl-form">
+    <input type="email" placeholder="your@email.com" id="email-in">
+    <button class="btn-wh" id="wl-btn" onclick="handleWL()">Get started →</button>
+  </div>
+</section>
+
+<footer>
+  <strong>🐾 PawConnect</strong>
+  <span>India's pet ecosystem · Mumbai, Maharashtra</span>
+  <span>Made with 🧡 for every stray, foster &amp; forever-home</span>
+</footer>
+
+<!-- Structured data for Google -->
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Organization",
+  "name": "PawConnect",
+  "description": "India's first platform connecting pet adopters, shelters, fosters, volunteers, and vets.",
+  "url": "https://pawconnect.in",
+  "logo": "https://pawconnect.in/logo.png",
+  "foundingLocation": {
+    "@type": "Place",
+    "name": "Mumbai, Maharashtra, India"
+  },
+  "sameAs": [
+    "https://instagram.com/pawconnect.in"
+  ]
+}
+</script>
+
+<script>
+function showTab(group, id, btn) {
+  var prefix = group === 'how' ? 'how-' : 'p-';
+  var panelClass = group === 'how' ? 'tab-panel' : 'ppanel';
+  var tabClass = group === 'how' ? 'tab-btn' : 'ptab';
+  document.querySelectorAll('.' + panelClass).forEach(function(p){ p.classList.remove('active'); });
+  document.querySelectorAll('.' + tabClass).forEach(function(t){ t.classList.remove('active'); });
+  document.getElementById(prefix + id).classList.add('active');
+  btn.classList.add('active');
+}
+
+window.addEventListener('scroll', function(){
+  document.getElementById('navbar').classList.toggle('scrolled', window.scrollY > 20);
+  var pos = window.scrollY + 90;
+  ['hero','how','for-you','mission','pricing'].forEach(function(id){
+    var el = document.getElementById(id);
+    var link = document.querySelector('a[href="#' + id + '"]');
+    if (!el || !link) return;
+    link.classList.toggle('active', pos >= el.offsetTop && pos < el.offsetTop + el.offsetHeight);
+  });
+});
+
+function handleWL(){
+  var inp = document.getElementById('email-in');
+  var btn = document.getElementById('wl-btn');
+  if(inp.value && inp.value.indexOf('@') > -1){
+    inp.value='';
+    btn.textContent="You're on the list! 🐾";
+    btn.style.background='#2D7A52';
+    btn.style.color='#fff';
+  } else {
+    inp.style.outline='3px solid rgba(255,255,255,0.5)';
+    inp.placeholder='Please enter a valid email';
+  }
+}
+</script>
+</body>
+</html>
