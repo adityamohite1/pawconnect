@@ -1,0 +1,988 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PawConnect — App</title>
+<meta name="description" content="Browse pets, post listings, volunteer, and connect with Mumbai's pet community.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🐾</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,400;0,700;1,400&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+/* ── BRAND ── */
+:root{
+  --cream:#FAF6EE;--warm:#F3EAD8;--orange:#E8651A;--orange2:#F5904A;
+  --green:#1E5C3A;--green2:#52B788;--brown:#2E1F14;--brown2:#6B4C38;
+  --muted:#8A7060;--border:rgba(61,43,31,0.1);--white:#fff;
+  --sidebar:#1A1108;--sidebar-border:rgba(255,255,255,0.07);
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{font-family:'DM Sans',sans-serif;background:var(--cream);color:var(--brown);min-height:100vh;}
+
+/* ── AUTH OVERLAY ── */
+#auth-overlay{
+  display:none;position:fixed;inset:0;z-index:1000;
+  background:rgba(30,15,7,0.6);backdrop-filter:blur(4px);
+  align-items:center;justify-content:center;
+}
+#auth-overlay.show{display:flex;}
+.auth-box{
+  background:#fff;border-radius:24px;padding:40px;width:100%;max-width:440px;
+  box-shadow:0 32px 80px rgba(30,15,7,0.2);
+  animation:popIn 0.3s cubic-bezier(0.34,1.56,0.64,1) both;
+}
+@keyframes popIn{from{opacity:0;transform:scale(0.9)translateY(20px)}to{opacity:1;transform:none}}
+.auth-logo{font-family:'Fraunces',serif;font-size:22px;color:var(--orange);margin-bottom:24px;display:flex;align-items:center;gap:8px;}
+.auth-tabs{display:flex;gap:0;background:var(--warm);border-radius:100px;padding:4px;margin-bottom:28px;}
+.auth-tab{flex:1;text-align:center;padding:9px;border-radius:100px;font-size:14px;font-weight:500;cursor:pointer;border:none;background:none;color:var(--muted);transition:all 0.2s;}
+.auth-tab.active{background:#fff;color:var(--orange);box-shadow:0 2px 8px rgba(30,15,7,0.1);}
+.field{margin-bottom:16px;}
+.field label{display:block;font-size:12px;font-weight:600;color:var(--muted);margin-bottom:6px;letter-spacing:0.04em;text-transform:uppercase;}
+.field input,.field select,.field textarea{
+  width:100%;padding:12px 16px;border:1.5px solid var(--border);border-radius:10px;
+  font-family:'DM Sans',sans-serif;font-size:14px;color:var(--brown);background:#fff;
+  outline:none;transition:border-color 0.2s;
+}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--orange);}
+.field textarea{resize:vertical;min-height:80px;}
+.role-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+.role-card{
+  border:1.5px solid var(--border);border-radius:12px;padding:14px 12px;
+  cursor:pointer;text-align:center;transition:all 0.2s;
+}
+.role-card:hover{border-color:var(--orange2);}
+.role-card.selected{border-color:var(--orange);background:rgba(232,101,26,0.06);}
+.role-card .ri{font-size:22px;margin-bottom:6px;}
+.role-card h4{font-size:13px;font-weight:500;color:var(--brown);}
+.role-card p{font-size:11px;color:var(--muted);margin-top:2px;}
+.btn-full{
+  width:100%;padding:13px;background:var(--orange);color:#fff;border:none;
+  border-radius:100px;font-family:'DM Sans',sans-serif;font-size:15px;font-weight:500;
+  cursor:pointer;transition:all 0.2s;margin-top:8px;
+}
+.btn-full:hover{background:#c8520f;transform:translateY(-1px);}
+.btn-full:disabled{opacity:0.6;cursor:not-allowed;transform:none;}
+.auth-error{font-size:13px;color:#e84141;background:rgba(232,65,65,0.08);padding:10px 14px;border-radius:8px;margin-bottom:12px;display:none;}
+.auth-error.show{display:block;}
+.auth-close{position:absolute;top:16px;right:16px;width:32px;height:32px;border:none;background:rgba(30,15,7,0.08);border-radius:50%;cursor:pointer;font-size:18px;color:var(--muted);display:flex;align-items:center;justify-content:center;}
+.auth-box{position:relative;}
+
+/* ── DEMO BANNER ── */
+#demo-banner{
+  background:rgba(232,101,26,0.1);border-bottom:1px solid rgba(232,101,26,0.2);
+  padding:10px 20px;text-align:center;font-size:13px;color:var(--orange2);
+  display:none;
+}
+#demo-banner.show{display:block;}
+#demo-banner a{color:var(--orange);font-weight:600;text-decoration:underline;cursor:pointer;}
+
+/* ── APP LAYOUT ── */
+#app-shell{display:none;min-height:100vh;}
+#app-shell.show{display:flex;}
+
+.sidebar{
+  width:220px;flex-shrink:0;background:var(--sidebar);
+  position:fixed;top:0;left:0;bottom:0;
+  display:flex;flex-direction:column;overflow-y:auto;z-index:100;
+}
+.sidebar-logo{
+  padding:24px 20px 20px;border-bottom:1px solid var(--sidebar-border);
+  font-family:'Fraunces',serif;font-size:20px;color:var(--orange);
+  display:flex;align-items:center;gap:8px;
+}
+.sidebar-user{
+  padding:16px 20px;border-bottom:1px solid var(--sidebar-border);
+}
+.sidebar-user .uname{font-size:14px;font-weight:500;color:rgba(255,255,255,0.9);}
+.sidebar-user .urole{font-size:11px;color:rgba(255,255,255,0.4);margin-top:2px;text-transform:capitalize;}
+.sidebar-nav{padding:12px 12px;flex:1;}
+.sidebar-nav-label{font-size:10px;font-weight:600;letter-spacing:0.1em;text-transform:uppercase;color:rgba(255,255,255,0.3);padding:8px 8px 4px;}
+.nav-btn{
+  display:flex;align-items:center;gap:10px;width:100%;padding:10px 12px;
+  border:none;background:none;color:rgba(255,255,255,0.5);font-family:'DM Sans',sans-serif;
+  font-size:14px;cursor:pointer;border-radius:8px;text-align:left;transition:all 0.2s;margin-bottom:2px;
+}
+.nav-btn:hover{background:rgba(255,255,255,0.06);color:rgba(255,255,255,0.9);}
+.nav-btn.active{background:rgba(232,101,26,0.2);color:var(--orange2);}
+.nav-btn .ni{font-size:16px;width:20px;text-align:center;}
+.sidebar-footer{padding:16px 20px;border-top:1px solid var(--sidebar-border);}
+.logout-btn{
+  width:100%;padding:10px;background:rgba(255,255,255,0.06);color:rgba(255,255,255,0.5);
+  border:none;border-radius:8px;font-family:'DM Sans',sans-serif;font-size:13px;
+  cursor:pointer;transition:all 0.2s;
+}
+.logout-btn:hover{background:rgba(232,65,65,0.15);color:#ff8080;}
+
+/* MAIN AREA */
+.main-content{margin-left:220px;flex:1;padding:32px 36px;max-width:1100px;}
+.page-view{display:none;}
+.page-view.active{display:block;animation:fadeUp 0.25s ease both;}
+@keyframes fadeUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+
+.page-title{font-family:'Fraunces',serif;font-size:28px;font-weight:700;margin-bottom:6px;}
+.page-desc{font-size:14px;color:var(--muted);margin-bottom:28px;line-height:1.6;}
+
+/* ── CARDS ── */
+.grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;}
+.grid-2{display:grid;grid-template-columns:repeat(2,1fr);gap:16px;}
+.stat-card{background:#fff;border:1px solid var(--border);border-radius:14px;padding:20px;}
+.stat-card .sn{font-family:'Fraunces',serif;font-size:32px;font-weight:700;color:var(--orange2);line-height:1;}
+.stat-card .sl{font-size:12px;color:var(--muted);margin-top:4px;}
+
+/* PET CARDS */
+.pets-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:20px;}
+.pet-card{
+  background:#fff;border:1px solid var(--border);border-radius:18px;overflow:hidden;
+  transition:transform 0.2s,box-shadow 0.2s;cursor:pointer;
+}
+.pet-card:hover{transform:translateY(-4px);box-shadow:0 12px 40px rgba(30,15,7,0.1);}
+.pet-img{
+  height:140px;display:flex;align-items:center;justify-content:center;
+  font-size:60px;
+}
+.pet-body{padding:16px;}
+.pet-body h3{font-family:'Fraunces',serif;font-size:18px;margin-bottom:4px;}
+.pet-body .pmeta{font-size:12px;color:var(--muted);margin-bottom:10px;}
+.pet-body p{font-size:13px;color:var(--brown2);line-height:1.55;margin-bottom:12px;}
+.pet-tags{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px;}
+.ptag{font-size:10px;font-weight:500;padding:3px 9px;border-radius:100px;}
+.tg-green{background:rgba(82,183,136,0.15);color:var(--green);}
+.tg-orange{background:rgba(232,101,26,0.12);color:var(--orange);}
+.tg-blue{background:rgba(29,92,198,0.12);color:#1D5CC6;}
+.tg-gray{background:rgba(61,43,31,0.08);color:var(--brown2);}
+.pet-footer{display:flex;gap:8px;}
+.btn-sm{
+  flex:1;padding:9px;border-radius:100px;font-family:'DM Sans',sans-serif;
+  font-size:13px;font-weight:500;cursor:pointer;border:none;transition:all 0.2s;
+}
+.btn-primary{background:var(--orange);color:#fff;}
+.btn-primary:hover{background:#c8520f;}
+.btn-outline{background:var(--warm);color:var(--brown2);}
+.btn-outline:hover{background:rgba(232,101,26,0.1);color:var(--orange);}
+
+/* FILTERS */
+.filters{display:flex;gap:10px;margin-bottom:24px;flex-wrap:wrap;}
+.filter-btn{
+  padding:8px 18px;border-radius:100px;border:1.5px solid var(--border);
+  background:#fff;font-family:'DM Sans',sans-serif;font-size:13px;
+  cursor:pointer;color:var(--muted);transition:all 0.2s;
+}
+.filter-btn:hover,.filter-btn.active{background:var(--orange);color:#fff;border-color:var(--orange);}
+.search-bar{
+  display:flex;align-items:center;gap:10px;background:#fff;
+  border:1.5px solid var(--border);border-radius:100px;padding:8px 16px;
+  margin-bottom:20px;max-width:400px;
+}
+.search-bar input{border:none;outline:none;font-family:'DM Sans',sans-serif;font-size:14px;color:var(--brown);background:none;flex:1;}
+
+/* LISTING FORM */
+.form-card{background:#fff;border:1px solid var(--border);border-radius:18px;padding:32px;max-width:640px;}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+.form-section-title{font-size:12px;font-weight:600;letter-spacing:0.08em;text-transform:uppercase;color:var(--muted);margin:20px 0 12px;}
+.success-banner{
+  background:rgba(82,183,136,0.12);border:1px solid rgba(82,183,136,0.3);
+  border-radius:12px;padding:16px 20px;font-size:14px;color:var(--green);
+  display:none;margin-bottom:16px;
+}
+.success-banner.show{display:block;}
+
+/* APPLICATION MODAL */
+#apply-modal{
+  display:none;position:fixed;inset:0;z-index:1000;
+  background:rgba(30,15,7,0.6);backdrop-filter:blur(4px);
+  align-items:center;justify-content:center;
+}
+#apply-modal.show{display:flex;}
+.apply-box{background:#fff;border-radius:20px;padding:32px;max-width:480px;width:100%;animation:popIn 0.25s ease both;position:relative;}
+.apply-box h3{font-family:'Fraunces',serif;font-size:22px;margin-bottom:6px;}
+.apply-box p{font-size:14px;color:var(--muted);margin-bottom:20px;}
+.apply-type-row{display:flex;gap:10px;margin-bottom:16px;}
+.apply-type-btn{
+  flex:1;padding:10px;border-radius:10px;border:1.5px solid var(--border);
+  background:#fff;font-family:'DM Sans',sans-serif;font-size:13px;font-weight:500;
+  cursor:pointer;color:var(--muted);transition:all 0.2s;
+}
+.apply-type-btn.selected{background:rgba(232,101,26,0.08);border-color:var(--orange);color:var(--orange);}
+
+/* APPLICATIONS TABLE */
+.app-table{width:100%;border-collapse:collapse;background:#fff;border-radius:14px;overflow:hidden;border:1px solid var(--border);}
+.app-table th{font-size:11px;font-weight:600;letter-spacing:0.08em;text-transform:uppercase;color:var(--muted);padding:12px 20px;text-align:left;border-bottom:1px solid var(--border);}
+.app-table td{padding:14px 20px;font-size:13px;border-bottom:1px solid rgba(61,43,31,0.05);vertical-align:middle;}
+.app-table tr:last-child td{border-bottom:none;}
+.status-pill{font-size:11px;font-weight:500;padding:3px 10px;border-radius:100px;display:inline-block;}
+.sp-pending{background:rgba(200,140,30,0.12);color:#B87A10;}
+.sp-approved{background:rgba(82,183,136,0.15);color:var(--green);}
+.sp-rejected{background:rgba(232,65,65,0.12);color:#c84141;}
+
+/* PROFILE */
+.profile-card{background:#fff;border:1px solid var(--border);border-radius:18px;padding:32px;max-width:560px;}
+.profile-avatar{width:64px;height:64px;background:rgba(232,101,26,0.1);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:28px;margin-bottom:16px;}
+.profile-name{font-family:'Fraunces',serif;font-size:24px;font-weight:700;margin-bottom:4px;}
+.profile-role{font-size:13px;color:var(--orange);font-weight:500;text-transform:capitalize;margin-bottom:20px;}
+
+/* VOLUNTEER CARDS */
+.vol-card{background:#fff;border:1px solid var(--border);border-radius:14px;padding:20px;display:flex;gap:16px;align-items:flex-start;margin-bottom:12px;}
+.vol-icon{width:44px;height:44px;border-radius:10px;background:var(--warm);display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0;}
+.vol-info h4{font-size:15px;font-weight:500;margin-bottom:4px;}
+.vol-info p{font-size:13px;color:var(--muted);margin-bottom:8px;}
+.vol-meta{font-size:12px;color:var(--brown2);}
+.vol-action{margin-left:auto;flex-shrink:0;}
+.btn-vol{padding:9px 18px;border-radius:100px;background:var(--orange);color:#fff;border:none;font-family:'DM Sans',sans-serif;font-size:13px;font-weight:500;cursor:pointer;transition:all 0.2s;}
+.btn-vol:hover{background:#c8520f;}
+.btn-vol.joined{background:rgba(82,183,136,0.12);color:var(--green);cursor:default;}
+
+/* NGO LISTINGS MANAGE */
+.listing-row{display:flex;align-items:center;gap:16px;background:#fff;border:1px solid var(--border);border-radius:12px;padding:16px 20px;margin-bottom:10px;}
+.listing-row .li-icon{font-size:28px;flex-shrink:0;}
+.listing-row .li-info{flex:1;}
+.listing-row .li-info h4{font-size:14px;font-weight:500;}
+.listing-row .li-info p{font-size:12px;color:var(--muted);}
+.listing-row .li-actions{display:flex;gap:8px;flex-shrink:0;}
+.btn-tiny{padding:7px 14px;border-radius:100px;font-size:12px;font-weight:500;cursor:pointer;border:none;font-family:'DM Sans',sans-serif;transition:all 0.2s;}
+.btn-danger{background:rgba(232,65,65,0.1);color:#c84141;}
+.btn-danger:hover{background:rgba(232,65,65,0.2);}
+.btn-edit{background:var(--warm);color:var(--brown2);}
+.btn-edit:hover{background:rgba(232,101,26,0.1);color:var(--orange);}
+
+/* EMPTY STATE */
+.empty-state{text-align:center;padding:60px 20px;color:var(--muted);}
+.empty-state .ei{font-size:48px;margin-bottom:12px;}
+.empty-state h3{font-size:18px;font-weight:500;margin-bottom:6px;color:var(--brown2);}
+.empty-state p{font-size:14px;line-height:1.6;}
+
+/* TOAST */
+#toast{
+  position:fixed;bottom:24px;right:24px;z-index:9999;
+  background:var(--brown);color:#fff;padding:12px 20px;border-radius:12px;
+  font-size:14px;transform:translateY(80px);opacity:0;transition:all 0.3s;pointer-events:none;
+}
+#toast.show{transform:translateY(0);opacity:1;}
+
+/* RESPONSIVE */
+@media(max-width:860px){
+  .sidebar{width:56px;}
+  .sidebar-logo span,.sidebar-user,.nav-btn span,.sidebar-footer{display:none;}
+  .main-content{margin-left:56px;padding:20px;}
+  .grid-3,.grid-2{grid-template-columns:1fr 1fr;}
+  .form-row{grid-template-columns:1fr;}
+}
+@media(max-width:600px){
+  .grid-3,.grid-2{grid-template-columns:1fr;}
+  .pets-grid{grid-template-columns:1fr;}
+  .auth-box{margin:16px;padding:28px 20px;}
+}
+</style>
+</head>
+<body>
+
+<!-- DEMO BANNER -->
+<div id="demo-banner">
+  ⚡ Running in <strong>Demo Mode</strong> — data is not saved. <a onclick="showSetupInfo()">Click here to connect Supabase</a> and go live.
+</div>
+
+<!-- AUTH OVERLAY -->
+<div id="auth-overlay">
+  <div class="auth-box">
+    <button class="auth-close" onclick="closeAuth()">×</button>
+    <div class="auth-logo">🐾 PawConnect</div>
+    <div class="auth-tabs">
+      <button class="auth-tab active" onclick="switchAuth('login')">Log in</button>
+      <button class="auth-tab" onclick="switchAuth('signup')">Sign up</button>
+    </div>
+    <div id="auth-error" class="auth-error"></div>
+
+    <!-- LOGIN FORM -->
+    <div id="login-form">
+      <div class="field"><label>Email</label><input type="email" id="login-email" placeholder="you@email.com"></div>
+      <div class="field"><label>Password</label><input type="password" id="login-password" placeholder="Your password"></div>
+      <button class="btn-full" onclick="handleLogin()">Log in →</button>
+      <p style="text-align:center;font-size:13px;color:var(--muted);margin-top:14px;">Don't have an account? <a href="#" onclick="switchAuth('signup')" style="color:var(--orange);">Sign up</a></p>
+    </div>
+
+    <!-- SIGNUP FORM -->
+    <div id="signup-form" style="display:none;">
+      <div class="field"><label>Full name</label><input type="text" id="su-name" placeholder="Priya Sharma"></div>
+      <div class="field"><label>Email</label><input type="email" id="su-email" placeholder="you@email.com"></div>
+      <div class="field"><label>Password</label><input type="password" id="su-pass" placeholder="Min 6 characters"></div>
+      <div class="field"><label>I am a…</label>
+        <div class="role-grid">
+          <div class="role-card" data-role="adopter" onclick="selectRole(this)">
+            <div class="ri">🏠</div><h4>Adopter</h4><p>Looking to adopt or foster</p>
+          </div>
+          <div class="role-card" data-role="volunteer" onclick="selectRole(this)">
+            <div class="ri">🌿</div><h4>Volunteer</h4><p>Want to help & donate</p>
+          </div>
+          <div class="role-card" data-role="ngo" onclick="selectRole(this)">
+            <div class="ri">🏥</div><h4>NGO / Shelter</h4><p>We rescue & rehome pets</p>
+          </div>
+          <div class="role-card" data-role="vet" onclick="selectRole(this)">
+            <div class="ri">💉</div><h4>Vet / Groomer</h4><p>I provide pet services</p>
+          </div>
+        </div>
+      </div>
+      <div class="field" id="org-field" style="display:none;">
+        <label>Organisation name</label>
+        <input type="text" id="su-org" placeholder="WSD Mumbai / Dr. Sharma's Clinic">
+      </div>
+      <div class="field"><label>Your area in Mumbai</label><input type="text" id="su-location" placeholder="Bandra, Andheri, Dadar…"></div>
+      <button class="btn-full" onclick="handleSignup()">Create account →</button>
+      <p style="text-align:center;font-size:12px;color:var(--muted);margin-top:12px;">Already have an account? <a href="#" onclick="switchAuth('login')" style="color:var(--orange);">Log in</a></p>
+    </div>
+  </div>
+</div>
+
+<!-- APPLY MODAL -->
+<div id="apply-modal">
+  <div class="apply-box">
+    <button class="auth-close" onclick="closeApply()">×</button>
+    <h3 id="apply-pet-name">Adopt Bruno</h3>
+    <p>Tell the shelter a bit about yourself and why you'd be a good match.</p>
+    <div class="apply-type-row">
+      <button class="apply-type-btn selected" id="atype-adopt" onclick="selectApplyType('adopt')">🏠 Adopt</button>
+      <button class="apply-type-btn" id="atype-foster" onclick="selectApplyType('foster')">⏱️ Foster</button>
+    </div>
+    <div class="field"><label>Your message to the shelter</label>
+      <textarea id="apply-message" placeholder="Tell us about your home, experience with pets, and why you'd be great for this animal…" rows="4"></textarea>
+    </div>
+    <button class="btn-full" onclick="submitApplication()">Send application →</button>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div id="toast"></div>
+
+<!-- APP SHELL (shown after login) -->
+<div id="app-shell">
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="sidebar-logo">🐾 <span>PawConnect</span></div>
+    <div class="sidebar-user">
+      <div class="uname" id="sb-name">Loading…</div>
+      <div class="urole" id="sb-role"></div>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="sidebar-nav-label">Discover</div>
+      <button class="nav-btn active" onclick="goTo('browse')"><span class="ni">🐾</span><span>Browse Pets</span></button>
+      <button class="nav-btn" onclick="goTo('volunteer')"><span class="ni">🌿</span><span>Volunteer</span></button>
+
+      <div class="sidebar-nav-label" id="nav-label-me">My Activity</div>
+      <button class="nav-btn" id="nav-applications" onclick="goTo('applications')"><span class="ni">📋</span><span>My Applications</span></button>
+      <button class="nav-btn" id="nav-post" onclick="goTo('post')" style="display:none;"><span class="ni">➕</span><span>Post a Listing</span></button>
+      <button class="nav-btn" id="nav-mylistings" onclick="goTo('mylistings')" style="display:none;"><span class="ni">📂</span><span>My Listings</span></button>
+
+      <div class="sidebar-nav-label">Account</div>
+      <button class="nav-btn" onclick="goTo('profile')"><span class="ni">👤</span><span>Profile</span></button>
+    </nav>
+    <div class="sidebar-footer">
+      <button class="logout-btn" onclick="handleLogout()">← Log out</button>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <main class="main-content">
+
+    <!-- BROWSE -->
+    <div class="page-view active" id="view-browse">
+      <div class="page-title">Find your match 🐾</div>
+      <div class="page-desc">Browse verified pet listings from Mumbai's shelters and rescue organisations.</div>
+      <div class="search-bar">
+        <span>🔍</span>
+        <input type="text" id="search-input" placeholder="Search by name, breed, location…" oninput="filterPets()">
+      </div>
+      <div class="filters">
+        <button class="filter-btn active" onclick="setFilter('all',this)">All pets</button>
+        <button class="filter-btn" onclick="setFilter('Dog',this)">🐕 Dogs</button>
+        <button class="filter-btn" onclick="setFilter('Cat',this)">🐈 Cats</button>
+        <button class="filter-btn" onclick="setFilter('Rabbit',this)">🐇 Rabbits</button>
+        <button class="filter-btn" onclick="setFilter('adopt',this)">Adopt</button>
+        <button class="filter-btn" onclick="setFilter('foster',this)">Foster</button>
+      </div>
+      <div class="pets-grid" id="pets-grid">
+        <div class="empty-state"><div class="ei">🐾</div><h3>Loading pets…</h3></div>
+      </div>
+    </div>
+
+    <!-- VOLUNTEER -->
+    <div class="page-view" id="view-volunteer">
+      <div class="page-title">Volunteer & donate 🌿</div>
+      <div class="page-desc">Book a volunteer slot at a Mumbai shelter. A small ₹25 registration confirms your slot and reduces no-shows for NGOs.</div>
+      <div id="vol-list"></div>
+    </div>
+
+    <!-- MY APPLICATIONS (adopters) -->
+    <div class="page-view" id="view-applications">
+      <div class="page-title">My applications</div>
+      <div class="page-desc">Track all your adoption and foster applications in one place.</div>
+      <div id="apps-container"></div>
+    </div>
+
+    <!-- POST LISTING (NGOs) -->
+    <div class="page-view" id="view-post">
+      <div class="page-title">Post a listing ➕</div>
+      <div class="page-desc">Add a new pet to PawConnect. All listings are verified and go live immediately.</div>
+      <div id="post-success" class="success-banner">✅ Listing posted! It's now live on the Browse page.</div>
+      <div class="form-card">
+        <div class="form-section-title">Pet details</div>
+        <div class="form-row">
+          <div class="field"><label>Pet name</label><input type="text" id="p-name" placeholder="Bruno"></div>
+          <div class="field"><label>Species</label>
+            <select id="p-species">
+              <option value="Dog">Dog</option><option value="Cat">Cat</option>
+              <option value="Rabbit">Rabbit</option><option value="Bird">Bird</option><option value="Other">Other</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="field"><label>Breed (optional)</label><input type="text" id="p-breed" placeholder="Indian Pariah / Tabby / Mixed"></div>
+          <div class="field"><label>Age</label><input type="text" id="p-age" placeholder="2 years / 8 months"></div>
+        </div>
+        <div class="form-row">
+          <div class="field"><label>Gender</label>
+            <select id="p-gender"><option value="Male">Male</option><option value="Female">Female</option><option value="Unknown">Unknown</option></select>
+          </div>
+          <div class="field"><label>Location (area)</label><input type="text" id="p-location" placeholder="Dadar, Mumbai"></div>
+        </div>
+        <div class="form-section-title">Listing details</div>
+        <div class="form-row">
+          <div class="field"><label>Listing type</label>
+            <select id="p-type"><option value="adopt">Available for adoption</option><option value="foster">Needs a foster home</option><option value="both">Both adoption & foster</option></select>
+          </div>
+          <div class="field"><label>Health status</label><input type="text" id="p-health" placeholder="Vaccinated, dewormed, neutered…"></div>
+        </div>
+        <div class="field"><label>Description</label>
+          <textarea id="p-desc" rows="4" placeholder="Tell adopters about this pet's personality, what they love, any special needs…"></textarea>
+        </div>
+        <button class="btn-full" onclick="postListing()" style="max-width:200px;margin-top:4px;">Post listing →</button>
+      </div>
+    </div>
+
+    <!-- MY LISTINGS (NGOs) -->
+    <div class="page-view" id="view-mylistings">
+      <div class="page-title">My listings 📂</div>
+      <div class="page-desc">Manage all your posted listings. Update status when a pet gets adopted or fostered.</div>
+      <div id="mylistings-container"></div>
+    </div>
+
+    <!-- PROFILE -->
+    <div class="page-view" id="view-profile">
+      <div class="page-title">Your profile 👤</div>
+      <div class="page-desc">Update your details and preferences.</div>
+      <div class="profile-card">
+        <div class="profile-avatar" id="p-avatar">🙂</div>
+        <div class="profile-name" id="p-display-name">—</div>
+        <div class="profile-role" id="p-display-role">—</div>
+        <div class="form-section-title">Edit profile</div>
+        <div class="field"><label>Full name</label><input type="text" id="prof-name"></div>
+        <div class="field"><label>Your area in Mumbai</label><input type="text" id="prof-location" placeholder="Bandra, Andheri…"></div>
+        <div class="field"><label>Phone number</label><input type="text" id="prof-phone" placeholder="+91 98xxxxxx"></div>
+        <div class="field" id="prof-org-field"><label>Organisation name</label><input type="text" id="prof-org"></div>
+        <div class="field"><label>Bio (optional)</label><textarea id="prof-bio" rows="3" placeholder="Tell people a bit about yourself…"></textarea></div>
+        <button class="btn-full" onclick="saveProfile()" style="max-width:180px;">Save changes</button>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<!-- LANDING PAGE (shown when logged out) -->
+<div id="landing-page">
+  <nav style="position:fixed;top:0;left:0;right:0;z-index:200;display:flex;align-items:center;justify-content:space-between;padding:16px 48px;background:rgba(250,246,238,0.92);backdrop-filter:blur(16px);border-bottom:1px solid var(--border);">
+    <a href="index.html" style="font-family:'Fraunces',serif;font-size:22px;font-weight:700;color:var(--orange);text-decoration:none;display:flex;align-items:center;gap:8px;">🐾 PawConnect</a>
+    <div style="display:flex;gap:8px;align-items:center;">
+      <a href="index.html" style="font-size:14px;color:var(--brown2);text-decoration:none;padding:8px 14px;">← Back to home</a>
+      <button onclick="openAuth('login')" style="padding:9px 20px;border-radius:100px;border:1.5px solid var(--border);background:#fff;font-family:'DM Sans',sans-serif;font-size:14px;cursor:pointer;color:var(--brown2);">Log in</button>
+      <button onclick="openAuth('signup')" style="padding:9px 20px;border-radius:100px;border:none;background:var(--orange);font-family:'DM Sans',sans-serif;font-size:14px;cursor:pointer;color:#fff;font-weight:500;">Sign up free</button>
+    </div>
+  </nav>
+  <div style="min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:120px 40px 80px;text-align:center;background:radial-gradient(ellipse 80% 60% at 50% 50%,rgba(242,214,180,0.5) 0%,transparent 70%);">
+    <div style="font-size:11px;font-weight:600;letter-spacing:0.08em;text-transform:uppercase;color:var(--orange);background:rgba(232,101,26,0.1);border:1px solid rgba(232,101,26,0.2);padding:5px 14px;border-radius:100px;margin-bottom:24px;">🇮🇳 Starting in Mumbai</div>
+    <h1 style="font-family:'Fraunces',serif;font-size:clamp(40px,6vw,72px);font-weight:700;line-height:1.07;letter-spacing:-0.025em;max-width:700px;margin-bottom:20px;">India's first home<br>for <em style="font-style:italic;color:var(--orange);">every</em> pet.</h1>
+    <p style="font-size:17px;color:var(--brown2);line-height:1.75;max-width:500px;margin-bottom:36px;">Adopt, foster, volunteer, and donate — all in one verified platform. Built for Mumbai, built for India.</p>
+    <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;">
+      <button onclick="openAuth('signup')" style="padding:14px 32px;border-radius:100px;border:none;background:var(--orange);font-family:'DM Sans',sans-serif;font-size:16px;font-weight:500;cursor:pointer;color:#fff;transition:all 0.2s;" onmouseover="this.style.background='#c8520f'" onmouseout="this.style.background='var(--orange)'">Get started free →</button>
+      <button onclick="openAuth('login')" style="padding:14px 32px;border-radius:100px;border:1.5px solid var(--border);background:#fff;font-family:'DM Sans',sans-serif;font-size:16px;cursor:pointer;color:var(--brown2);">Log in</button>
+    </div>
+    <div style="display:flex;gap:24px;margin-top:56px;flex-wrap:wrap;justify-content:center;">
+      <div style="text-align:center;"><div style="font-family:'Fraunces',serif;font-size:32px;font-weight:700;color:var(--orange2);">15+</div><div style="font-size:13px;color:var(--muted);">Mumbai NGOs</div></div>
+      <div style="width:1px;background:var(--border);"></div>
+      <div style="text-align:center;"><div style="font-family:'Fraunces',serif;font-size:32px;font-weight:700;color:var(--orange2);">42M</div><div style="font-size:13px;color:var(--muted);">Pets in India</div></div>
+      <div style="width:1px;background:var(--border);"></div>
+      <div style="text-align:center;"><div style="font-family:'Fraunces',serif;font-size:32px;font-weight:700;color:var(--orange2);">0</div><div style="font-size:13px;color:var(--muted);">Apps like this in India</div></div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ============================================================
+// SUPABASE CONFIG — paste your credentials here
+// Get from: supabase.com → your project → Settings → API
+// ============================================================
+const SUPABASE_URL  = 'https://ivctqanqqoclgqhtzaks.supabase.co'
+const SUPABASE_KEY  = 'sb_publishable_frSkVvTaKLN8AWpzQmCmyw_lFLurLNe'
+// ============================================================
+
+let sb = null
+let currentUser = null
+let currentProfile = null
+let activeFilter = 'all'
+let applyListingId = null
+let applyListingName = null
+let applyListingType = 'adopt'
+
+// Demo pets (shown when Supabase not configured)
+const DEMO_PETS = [
+  {id:'d1',pet_name:'Bruno',species:'Dog',breed:'Indian Pariah',age:'2 years',gender:'Male',location:'Dadar, Mumbai',health_notes:'Vaccinated, dewormed, neutered',description:'Bruno is a friendly, playful 2-year-old who loves morning walks and belly rubs. Gets along well with kids.',listing_type:'adopt',status:'available',ngo_name:'WSD Mumbai'},
+  {id:'d2',pet_name:'Mochi',species:'Cat',breed:'Tabby',age:'8 months',gender:'Female',location:'Bandra, Mumbai',health_notes:'Vaccinated, spayed',description:'Sweet, calm tabby who loves laps and sunbathing by windows. Perfect for a quiet home.',listing_type:'foster',status:'available',ngo_name:'The Feline Foundation'},
+  {id:'d3',pet_name:'Rocky',species:'Dog',breed:'Labrador Mix',age:'1 year',gender:'Male',location:'Andheri West, Mumbai',health_notes:'Post-surgery recovery, vaccinated',description:'Rocky is recovering from a road accident surgery. Needs a quiet foster home for 3–4 weeks. Very gentle.',listing_type:'foster',status:'available',ngo_name:'YODA Mumbai'},
+  {id:'d4',pet_name:'Luna',species:'Cat',breed:'Persian Mix',age:'3 months',gender:'Female',location:'Juhu, Mumbai',health_notes:'First vaccination done',description:'Luna is a tiny, curious kitten rescued from a building site. Loves to play and is great with other cats.',listing_type:'both',status:'available',ngo_name:'World For All'},
+  {id:'d5',pet_name:'Toffee',species:'Rabbit',breed:'Mixed',age:'1 year',gender:'Male',location:'Malad West, Mumbai',health_notes:'Healthy, vaccinated',description:'Toffee is a calm, affectionate rabbit who loves hay and being held. Low maintenance — perfect for flats.',listing_type:'adopt',status:'available',ngo_name:'AMTM Mumbai'},
+  {id:'d6',pet_name:'Ginger',species:'Dog',breed:'Spitz Mix',age:'3 years',gender:'Female',location:'Borivali, Mumbai',health_notes:'Fully vaccinated, spayed',description:'Ginger is a happy, energetic dog who loves playing fetch. She has lived indoors and is great with adults.',listing_type:'adopt',status:'available',ngo_name:'WSD Mumbai'},
+  {id:'d7',pet_name:'Shadow',species:'Cat',breed:'Black Domestic',age:'2 years',gender:'Male',location:'Versova, Andheri',health_notes:'Vaccinated, neutered',description:'Shadow is a strikingly beautiful all-black cat. Very calm, loves sitting on laps in the evenings.',listing_type:'adopt',status:'available',ngo_name:'The Feline Foundation'},
+  {id:'d8',pet_name:'Coco',species:'Dog',breed:'Indie',age:'6 months',gender:'Female',location:'Thane West',health_notes:'First round vaccines done',description:'Coco is a tiny, energetic puppy with the sweetest face. Loves cuddles and will follow you everywhere.',listing_type:'both',status:'available',ngo_name:'Friends of Paws'},
+]
+
+const DEMO_SLOTS = [
+  {id:'v1',activity:'Morning Dog Walk',ngo_name:'WSD Mumbai',slot_date:'2025-04-12',slot_time:'7:30 AM',location:'WSD Shelter, Sewri',spots_total:6,spots_taken:3},
+  {id:'v2',activity:'Adoption Camp Helper',ngo_name:'World For All',slot_date:'2025-04-13',slot_time:'10:00 AM',location:'Andheri West, Mumbai',spots_total:4,spots_taken:1},
+  {id:'v3',activity:'Cat Feeding & Care',ngo_name:'The Feline Foundation',slot_date:'2025-04-12',slot_time:'9:00 AM',location:'Versova, Andheri',spots_total:3,spots_taken:2},
+  {id:'v4',activity:'Pet Photography Drive',ngo_name:'YODA Mumbai',slot_date:'2025-04-19',slot_time:'11:00 AM',location:'Mahim West, Mumbai',spots_total:4,spots_taken:0},
+  {id:'v5',activity:'Awareness Campaign',ngo_name:'CAP Mumbai',slot_date:'2025-04-20',slot_time:'9:30 AM',location:'Bandra, Mumbai',spots_total:8,spots_taken:4},
+]
+
+// ── INIT ──
+window.addEventListener('DOMContentLoaded', () => {
+  const isConfigured = SUPABASE_URL !== 'YOUR_SUPABASE_URL'
+  if (isConfigured) {
+    sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY)
+    sb.auth.onAuthStateChange((_e, session) => {
+      if (session?.user) { onLogin(session.user) }
+      else { onLogout() }
+    })
+  } else {
+    document.getElementById('demo-banner').classList.add('show')
+    onLogout()
+  }
+})
+
+function isDemoMode() { return sb === null }
+
+// ── AUTH ──
+function openAuth(tab) {
+  document.getElementById('auth-overlay').classList.add('show')
+  switchAuth(tab)
+}
+function closeAuth() {
+  document.getElementById('auth-overlay').classList.remove('show')
+  clearAuthError()
+}
+function switchAuth(tab) {
+  document.querySelectorAll('.auth-tab').forEach((t,i) => t.classList.toggle('active', (tab==='login'&&i===0)||(tab==='signup'&&i===1)))
+  document.getElementById('login-form').style.display = tab==='login'?'block':'none'
+  document.getElementById('signup-form').style.display = tab==='signup'?'block':'none'
+  clearAuthError()
+}
+function selectRole(el) {
+  document.querySelectorAll('.role-card').forEach(c => c.classList.remove('selected'))
+  el.classList.add('selected')
+  const role = el.dataset.role
+  document.getElementById('org-field').style.display = (role==='ngo'||role==='vet') ? 'block' : 'none'
+}
+function showAuthError(msg) {
+  const el = document.getElementById('auth-error')
+  el.textContent = msg; el.classList.add('show')
+}
+function clearAuthError() {
+  document.getElementById('auth-error').classList.remove('show')
+}
+
+async function handleLogin() {
+  const email = document.getElementById('login-email').value.trim()
+  const pass  = document.getElementById('login-password').value
+  if (!email || !pass) return showAuthError('Please fill in all fields.')
+  if (isDemoMode()) {
+    // Demo login
+    currentUser = {id:'demo-user',email}
+    currentProfile = {id:'demo-user',full_name:'Demo User',role:'adopter',location:'Bandra, Mumbai',email}
+    onLogin(currentUser)
+    closeAuth()
+    return
+  }
+  const { error } = await sb.auth.signInWithPassword({email, password:pass})
+  if (error) showAuthError(error.message)
+}
+
+async function handleSignup() {
+  const name  = document.getElementById('su-name').value.trim()
+  const email = document.getElementById('su-email').value.trim()
+  const pass  = document.getElementById('su-pass').value
+  const roleEl = document.querySelector('.role-card.selected')
+  const loc   = document.getElementById('su-location').value.trim()
+  const org   = document.getElementById('su-org').value.trim()
+  if (!name||!email||!pass) return showAuthError('Please fill in name, email, and password.')
+  if (!roleEl) return showAuthError('Please select your role.')
+  if (pass.length < 6) return showAuthError('Password must be at least 6 characters.')
+  const role = roleEl.dataset.role
+
+  if (isDemoMode()) {
+    currentUser = {id:'demo-user',email}
+    currentProfile = {id:'demo-user',full_name:name,role,location:loc,org_name:org,email}
+    onLogin(currentUser)
+    closeAuth()
+    return
+  }
+
+  const { error } = await sb.auth.signUp({
+    email, password: pass,
+    options: { data: { full_name:name, role, location:loc, org_name:org } }
+  })
+  if (error) return showAuthError(error.message)
+  showAuthError('✅ Account created! Check your email to confirm, then log in.')
+  document.getElementById('auth-error').style.background='rgba(82,183,136,0.1)'
+  document.getElementById('auth-error').style.color='var(--green)'
+}
+
+async function onLogin(user) {
+  currentUser = user
+  if (!isDemoMode()) {
+    const { data } = await sb.from('profiles').select('*').eq('id', user.id).single()
+    currentProfile = data
+  }
+  // Update UI
+  document.getElementById('landing-page').style.display = 'none'
+  document.getElementById('app-shell').classList.add('show')
+  document.getElementById('sb-name').textContent = currentProfile?.full_name || user.email
+  document.getElementById('sb-role').textContent = currentProfile?.role || 'user'
+  applyRoleUI()
+  closeAuth()
+  goTo('browse')
+  loadPets()
+  loadProfile()
+}
+
+function onLogout() {
+  currentUser = null; currentProfile = null
+  document.getElementById('app-shell').classList.remove('show')
+  document.getElementById('landing-page').style.display = 'block'
+}
+
+async function handleLogout() {
+  if (!isDemoMode()) await sb.auth.signOut()
+  onLogout()
+  toast('Logged out. See you soon! 🐾')
+}
+
+function applyRoleUI() {
+  const role = currentProfile?.role
+  const isNGO = role === 'ngo'
+  const isAdopterOrVol = role === 'adopter' || role === 'volunteer'
+  document.getElementById('nav-post').style.display = isNGO ? 'flex' : 'none'
+  document.getElementById('nav-mylistings').style.display = isNGO ? 'flex' : 'none'
+  document.getElementById('nav-applications').style.display = isAdopterOrVol ? 'flex' : 'none'
+}
+
+// ── PETS ──
+async function loadPets() {
+  let pets = DEMO_PETS
+  if (!isDemoMode()) {
+    const { data } = await sb.from('pet_listings').select('*, profiles(full_name,org_name)').eq('status','available').order('created_at',{ascending:false})
+    if (data?.length) pets = data.map(p => ({...p, ngo_name: p.profiles?.org_name || p.profiles?.full_name}))
+  }
+  window._allPets = pets
+  renderPets(pets)
+}
+
+function renderPets(pets) {
+  const grid = document.getElementById('pets-grid')
+  const search = document.getElementById('search-input')?.value?.toLowerCase() || ''
+  let filtered = pets.filter(p => {
+    const matchFilter = activeFilter==='all' || p.species===activeFilter || p.listing_type===activeFilter
+    const matchSearch = !search || p.pet_name.toLowerCase().includes(search) || (p.breed||'').toLowerCase().includes(search) || p.location.toLowerCase().includes(search)
+    return matchFilter && matchSearch
+  })
+  if (!filtered.length) {
+    grid.innerHTML = '<div class="empty-state"><div class="ei">🐾</div><h3>No pets found</h3><p>Try changing your filters or check back soon.</p></div>'
+    return
+  }
+  const emojis = {Dog:'🐕',Cat:'🐈',Rabbit:'🐇',Bird:'🐦',Other:'🐾'}
+  const bgs = {Dog:'background:linear-gradient(135deg,#F7E8D0,#EBC98A)',Cat:'background:linear-gradient(135deg,#D4EAE0,#A2D5BA)',Rabbit:'background:linear-gradient(135deg,#EDE0F5,#C5A8E0)',Bird:'background:linear-gradient(135deg,#FEF3CD,#F9D66A)',Other:'background:linear-gradient(135deg,#F0F0F0,#D8D8D8)'}
+  const typeTag = {adopt:'<span class="ptag tg-green">For adoption</span>',foster:'<span class="ptag tg-orange">Needs foster</span>',both:'<span class="ptag tg-green">Adopt</span><span class="ptag tg-orange">Foster</span>'}
+  grid.innerHTML = filtered.map(p => `
+    <div class="pet-card">
+      <div class="pet-img" style="${bgs[p.species]||bgs.Other}">${emojis[p.species]||'🐾'}</div>
+      <div class="pet-body">
+        <h3>${p.pet_name}</h3>
+        <div class="pmeta">${p.age||'Unknown age'} · ${p.gender||''} · ${p.location}</div>
+        <p>${(p.description||'').slice(0,100)}${(p.description||'').length>100?'…':''}</p>
+        <div class="pet-tags">
+          ${typeTag[p.listing_type]||''}
+          ${p.health_notes?`<span class="ptag tg-blue">Vaccinated</span>`:''}
+          ${p.breed?`<span class="ptag tg-gray">${p.breed}</span>`:''}
+        </div>
+        <div style="font-size:11px;color:var(--muted);margin-bottom:12px;">via ${p.ngo_name||'PawConnect'}</div>
+        <div class="pet-footer">
+          <button class="btn-sm btn-primary" onclick="openApply('${p.id}','${p.pet_name}','${p.listing_type}')">Apply →</button>
+          <button class="btn-sm btn-outline">Learn more</button>
+        </div>
+      </div>
+    </div>`).join('')
+}
+
+function setFilter(f, btn) {
+  activeFilter = f
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'))
+  btn.classList.add('active')
+  if(window._allPets) renderPets(window._allPets)
+}
+function filterPets() { if(window._allPets) renderPets(window._allPets) }
+
+// ── APPLY ──
+function openApply(listingId, petName, listingType) {
+  if (!currentUser) return openAuth('login')
+  applyListingId = listingId; applyListingName = petName
+  document.getElementById('apply-pet-name').textContent = `Apply for ${petName}`
+  if (listingType==='foster') {
+    document.getElementById('atype-adopt').style.display='none'
+    selectApplyType('foster')
+  } else if (listingType==='adopt') {
+    document.getElementById('atype-foster').style.display='none'
+    selectApplyType('adopt')
+  } else {
+    document.getElementById('atype-adopt').style.display='block'
+    document.getElementById('atype-foster').style.display='block'
+    selectApplyType('adopt')
+  }
+  document.getElementById('apply-modal').classList.add('show')
+}
+function closeApply() {
+  document.getElementById('apply-modal').classList.remove('show')
+  document.getElementById('atype-adopt').style.display='block'
+  document.getElementById('atype-foster').style.display='block'
+  document.getElementById('apply-message').value=''
+}
+function selectApplyType(t) {
+  applyListingType=t
+  document.getElementById('atype-adopt').classList.toggle('selected',t==='adopt')
+  document.getElementById('atype-foster').classList.toggle('selected',t==='foster')
+}
+async function submitApplication() {
+  const msg = document.getElementById('apply-message').value.trim()
+  if (!msg) return toast('Please write a short message to the shelter.')
+  if (isDemoMode()) {
+    closeApply(); toast(`Application sent for ${applyListingName}! 🐾 (Demo mode — not saved)`)
+    return
+  }
+  const { error } = await sb.from('applications').insert({
+    listing_id: applyListingId, user_id: currentUser.id,
+    type: applyListingType, message: msg
+  })
+  if (error) return toast('Error: ' + error.message)
+  closeApply(); toast(`Application sent for ${applyListingName}! The shelter will review it soon. 🐾`)
+  loadApplications()
+}
+
+// ── VOLUNTEER ──
+function loadVolunteer() {
+  const slots = DEMO_SLOTS
+  const list = document.getElementById('vol-list')
+  const joined = JSON.parse(localStorage.getItem('vol-joined')||'[]')
+  list.innerHTML = slots.map(s => {
+    const isJoined = joined.includes(s.id)
+    const available = s.spots_total - s.spots_taken
+    return `<div class="vol-card">
+      <div class="vol-icon">🐾</div>
+      <div class="vol-info">
+        <h4>${s.activity}</h4>
+        <p>${s.ngo_name} · ${s.location}</p>
+        <div class="vol-meta">📅 ${s.slot_date} · ⏰ ${s.slot_time} · ${available} spot${available!==1?'s':''} left</div>
+      </div>
+      <div class="vol-action">
+        ${isJoined
+          ? '<button class="btn-vol joined">✓ Joined</button>'
+          : `<button class="btn-vol" onclick="joinSlot('${s.id}',this)">Join · ₹25</button>`}
+      </div>
+    </div>`
+  }).join('')
+}
+
+function joinSlot(id, btn) {
+  if (!currentUser) return openAuth('login')
+  const joined = JSON.parse(localStorage.getItem('vol-joined')||'[]')
+  joined.push(id)
+  localStorage.setItem('vol-joined', JSON.stringify(joined))
+  btn.className='btn-vol joined'; btn.textContent='✓ Joined'
+  toast('Slot booked! ₹25 registration confirmed 🌿')
+}
+
+// ── POST LISTING ──
+async function postListing() {
+  const name   = document.getElementById('p-name').value.trim()
+  const species= document.getElementById('p-species').value
+  const breed  = document.getElementById('p-breed').value.trim()
+  const age    = document.getElementById('p-age').value.trim()
+  const gender = document.getElementById('p-gender').value
+  const loc    = document.getElementById('p-location').value.trim()
+  const type   = document.getElementById('p-type').value
+  const health = document.getElementById('p-health').value.trim()
+  const desc   = document.getElementById('p-desc').value.trim()
+  if (!name||!loc||!desc) return toast('Please fill in name, location, and description.')
+
+  if (isDemoMode()) {
+    document.getElementById('post-success').classList.add('show')
+    toast('Listing posted! (Demo mode — not saved to database)')
+    ;['p-name','p-breed','p-age','p-location','p-health','p-desc'].forEach(id=>document.getElementById(id).value='')
+    return
+  }
+  const { error } = await sb.from('pet_listings').insert({
+    ngo_id:currentUser.id, pet_name:name, species, breed, age, gender,
+    location:loc, listing_type:type, health_notes:health, description:desc
+  })
+  if (error) return toast('Error: ' + error.message)
+  document.getElementById('post-success').classList.add('show')
+  toast('Listing live! People can now apply. 🐾')
+  loadPets(); loadMyListings()
+}
+
+// ── MY LISTINGS ──
+async function loadMyListings() {
+  const c = document.getElementById('mylistings-container')
+  if (isDemoMode()) {
+    const myPets = DEMO_PETS.slice(0,2)
+    renderMyListings(myPets); return
+  }
+  const { data } = await sb.from('pet_listings').select('*').eq('ngo_id',currentUser.id).order('created_at',{ascending:false})
+  renderMyListings(data||[])
+}
+function renderMyListings(pets) {
+  const c = document.getElementById('mylistings-container')
+  if (!pets.length) {
+    c.innerHTML='<div class="empty-state"><div class="ei">📂</div><h3>No listings yet</h3><p>Post your first listing to start receiving applications.</p></div>'
+    return
+  }
+  const emojis={Dog:'🐕',Cat:'🐈',Rabbit:'🐇',Bird:'🐦',Other:'🐾'}
+  c.innerHTML=pets.map(p=>`
+    <div class="listing-row">
+      <div class="li-icon">${emojis[p.species]||'🐾'}</div>
+      <div class="li-info">
+        <h4>${p.pet_name} — ${p.species}</h4>
+        <p>${p.location} · <span class="status-pill sp-${p.status==='available'?'approved':'pending'}">${p.status}</span></p>
+      </div>
+      <div class="li-actions">
+        <button class="btn-tiny btn-edit" onclick="markAdopted('${p.id}')">Mark adopted</button>
+        ${!isDemoMode()?`<button class="btn-tiny btn-danger" onclick="deleteListing('${p.id}')">Delete</button>`:''}
+      </div>
+    </div>`).join('')
+}
+async function markAdopted(id) {
+  if(isDemoMode()){toast('Updated! (Demo mode)');return}
+  await sb.from('pet_listings').update({status:'adopted'}).eq('id',id)
+  toast('Marked as adopted 🎉'); loadMyListings(); loadPets()
+}
+async function deleteListing(id) {
+  if(!confirm('Delete this listing?'))return
+  await sb.from('pet_listings').delete().eq('id',id)
+  toast('Listing deleted.'); loadMyListings(); loadPets()
+}
+
+// ── APPLICATIONS ──
+async function loadApplications() {
+  const c = document.getElementById('apps-container')
+  if (isDemoMode()) {
+    c.innerHTML=`<table class="app-table"><thead><tr><th>Pet</th><th>Type</th><th>Date</th><th>Status</th></tr></thead><tbody>
+      <tr><td><strong>Bruno</strong><br><small style="color:var(--muted)">WSD Mumbai</small></td><td>Adopt</td><td>Today</td><td><span class="status-pill sp-pending">Pending</span></td></tr>
+      <tr><td><strong>Mochi</strong><br><small style="color:var(--muted)">The Feline Foundation</small></td><td>Foster</td><td>Yesterday</td><td><span class="status-pill sp-approved">Approved</span></td></tr>
+    </tbody></table>`
+    return
+  }
+  const { data } = await sb.from('applications').select('*, pet_listings(pet_name,species,profiles(org_name,full_name))').eq('user_id',currentUser.id).order('created_at',{ascending:false})
+  if (!data?.length) {
+    c.innerHTML='<div class="empty-state"><div class="ei">📋</div><h3>No applications yet</h3><p>Browse pets and apply to adopt or foster!</p></div>'
+    return
+  }
+  c.innerHTML=`<table class="app-table"><thead><tr><th>Pet</th><th>Type</th><th>Date</th><th>Status</th></tr></thead><tbody>${
+    data.map(a=>`<tr>
+      <td><strong>${a.pet_listings?.pet_name}</strong><br><small style="color:var(--muted)">${a.pet_listings?.profiles?.org_name||''}</small></td>
+      <td style="text-transform:capitalize">${a.type}</td>
+      <td>${new Date(a.created_at).toLocaleDateString('en-IN')}</td>
+      <td><span class="status-pill sp-${a.status}">${a.status}</span></td>
+    </tr>`).join('')
+  }</tbody></table>`
+}
+
+// ── PROFILE ──
+async function loadProfile() {
+  const p = currentProfile
+  if (!p) return
+  document.getElementById('p-display-name').textContent = p.full_name||''
+  document.getElementById('p-display-role').textContent = p.role||''
+  document.getElementById('p-avatar').textContent = {adopter:'🏠',ngo:'🏥',vet:'💉',volunteer:'🌿'}[p.role]||'🙂'
+  document.getElementById('prof-name').value = p.full_name||''
+  document.getElementById('prof-location').value = p.location||''
+  document.getElementById('prof-phone').value = p.phone||''
+  document.getElementById('prof-org').value = p.org_name||''
+  document.getElementById('prof-bio').value = p.bio||''
+  document.getElementById('prof-org-field').style.display = (p.role==='ngo'||p.role==='vet')?'block':'none'
+}
+
+async function saveProfile() {
+  const update = {
+    full_name: document.getElementById('prof-name').value.trim(),
+    location:  document.getElementById('prof-location').value.trim(),
+    phone:     document.getElementById('prof-phone').value.trim(),
+    org_name:  document.getElementById('prof-org').value.trim(),
+    bio:       document.getElementById('prof-bio').value.trim(),
+  }
+  if (isDemoMode()) {
+    Object.assign(currentProfile, update)
+    document.getElementById('sb-name').textContent = update.full_name
+    document.getElementById('p-display-name').textContent = update.full_name
+    toast('Profile saved! (Demo mode)')
+    return
+  }
+  const { error } = await sb.from('profiles').update(update).eq('id',currentUser.id)
+  if (error) return toast('Error: '+error.message)
+  Object.assign(currentProfile, update)
+  document.getElementById('sb-name').textContent = update.full_name
+  document.getElementById('p-display-name').textContent = update.full_name
+  toast('Profile saved! ✅')
+}
+
+// ── ROUTING ──
+function goTo(view) {
+  document.querySelectorAll('.page-view').forEach(v => v.classList.remove('active'))
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'))
+  document.getElementById('view-'+view)?.classList.add('active')
+  document.querySelectorAll(`.nav-btn`).forEach(b => {
+    if(b.getAttribute('onclick')?.includes("'"+view+"'")) b.classList.add('active')
+  })
+  // Lazy load
+  if (view==='volunteer')    loadVolunteer()
+  if (view==='applications') loadApplications()
+  if (view==='mylistings')   loadMyListings()
+  if (view==='post')         document.getElementById('post-success').classList.remove('show')
+}
+
+// ── TOAST ──
+function toast(msg) {
+  const t = document.getElementById('toast')
+  t.textContent = msg; t.classList.add('show')
+  setTimeout(() => t.classList.remove('show'), 3000)
+}
+
+// ── SETUP INFO ──
+function showSetupInfo() {
+  alert('To connect Supabase:\n\n1. Go to supabase.com and create a free account\n2. Create a new project\n3. Go to Settings → API\n4. Copy your Project URL and anon/public key\n5. Open app.html in a text editor\n6. Replace YOUR_SUPABASE_URL and YOUR_SUPABASE_ANON_KEY at the top of the script\n7. Run the supabase-setup.sql file in the Supabase SQL editor\n\nThat\'s it — your app is fully live!')
+}
+
+// Click outside auth to close
+document.getElementById('auth-overlay').addEventListener('click', function(e){
+  if(e.target===this) closeAuth()
+})
+document.getElementById('apply-modal').addEventListener('click', function(e){
+  if(e.target===this) closeApply()
+})
+</script>
+</body>
+</html>
